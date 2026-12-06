@@ -53,6 +53,14 @@ h2{font-size:16px;margin:8px 4px}
 #hctl .f{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;font-size:13px;margin-top:8px}#hctl label{display:flex;justify-content:space-between;align-items:center;gap:6px;color:var(--mu)}#hctl input[type=range]{width:100%;padding:0}
 .hc{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:10px}.hc div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px}.hc b{font-size:20px;display:block}.hc span{color:var(--mu);font-size:12px}
 #hsvgw svg{width:100%;height:auto;background:var(--card);border:1px solid var(--bd);border-radius:12px;margin-top:10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px}.mu{color:var(--mu);font-size:13px;line-height:1.5;margin:3px 0}
+.ctl{display:flex;gap:10px;flex-wrap:wrap}.ctl label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu);flex:1 1 140px}.ctl select{width:100%!important;padding:9px;font-size:15px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:10px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}.seg button{background:var(--bg);border:2px solid var(--bd);border-radius:10px;padding:10px 8px;font-size:14px;font-weight:600}.seg button.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,var(--card))}
+.sl{margin:10px 0}.sl>div:first-child{display:flex;justify-content:space-between;font-size:14px}.sl b{font-size:16px}#hctl .sl input{width:100%}.pre{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.pre button{background:var(--bg);border:1px solid var(--bd);border-radius:999px;padding:5px 12px;font-size:13px}
+details summary{cursor:pointer;font-weight:600;font-size:14px;padding:6px 0}#hctl .f{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));font-size:13px}#hctl .f label{flex-direction:row}
+.big2{font-size:30px;font-weight:700;margin:4px 0}.big2 small{font-size:14px;color:var(--mu);font-weight:400}.bar2{height:14px;border-radius:8px;background:var(--bd);overflow:hidden;margin:8px 0}.bar2 i{display:block;height:100%;background:linear-gradient(90deg,#ffb300,#ff3b30)}
+.lgd{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0;font-size:13px;color:var(--mu)}.lgd i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}.two{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.two svg{flex:1 1 280px}
+#hsvgw svg{margin-top:4px}.hc b{font-size:22px}.hc span{font-size:13px;line-height:1.4;display:block;margin-top:2px}
 </style></head><body>
 <header><h1>Peta Cooler Sidewall<small>Cari kode pipe → ketahui sink LT &amp; lokasinya</small></h1>
 <button class="ib" id="th" aria-label="Ganti mode">🌓</button></header>
@@ -61,7 +69,7 @@ h2{font-size:16px;margin:8px 4px}
 <div id="v1"><div class="plan" id="plan"></div>
 <div class="legend"><span><i class="dot" style="background:var(--in)"></i>A = inlet cooler</span><span><i class="dot" style="background:var(--out)"></i>B = outlet cooler</span><span>LA Timur · LB Barat · LC Utara · LD Selatan</span></div>
 <h2 id="ttl"></h2><div class="grid" id="grid"></div><h2>Sink pendingin roof (LHH / LHJ)</h2><div class="grid" id="roof"></div></div>
-<div id="v2" hidden><div class="plan" style="max-width:none;display:block"><div id="hctl"></div></div><div id="hban" style="margin-top:10px"></div><div id="hsvgw"></div><div id="hout"></div></div>
+<div id="v2" hidden><div class="card" id="hctl"></div><div id="hban" style="margin-top:10px"></div><div class="card" id="hvis" style="margin-top:10px"><b id="hvt"></b><div class="lgd" id="hlg"></div><div id="hsvgw"></div><div class="mu" id="hcap" style="margin-top:6px"></div></div><div id="hout"></div><details class="card" style="margin-top:10px"><summary>Catatan model &amp; asumsi</summary><div class="mu" id="hnt"></div></details></div>
 </main>
 <div class="sheet" id="sheet"></div>
 <div class="pill"><input id="q" placeholder="Ketik kode pipe, mis. LA13A" autocomplete="off" autocapitalize="characters" enterkeyhint="search" inputmode="text"><button id="go">Cari</button></div>
@@ -147,65 +155,81 @@ $('lx').onclick=()=>$('lb').classList.remove('show');
 $('th').onclick=()=>{const d=document.documentElement,dk=d.dataset.theme?d.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;d.dataset.theme=dk?'light':'dark';try{localStorage.setItem('th',d.dataset.theme)}catch(e){}};
 try{const t=localStorage.getItem('th');if(t)document.documentElement.dataset.theme=t}catch(e){}
 
-const CF={tap:{seg:[['Cover plate',17],['AB1',12],['AB2',28],['KE2',28],['MYAN-AB50',14]],r:[1480,1520],tm:1500,tf:1450,lf:20,B:50,cl:{R:['Round (AB1)',1,1,235,12,1],S:['Square (AB2+KE2)',2,3,320,56,2]}},
-skim:{seg:[['Cover plate',17],['AB3',12],['AB4',28],['KE1',28],['MYAN-AB80A',21.5]],r:[1500,1540],tm:1520,tf:1400,lf:1.5,B:80,cl:{R:['Round (AB3)',1,1,235,12,1],S:['Square (AB4+KE1)',2,3,320,56,2]}}};
-let HT='tap',HC='R';
+const CF={tap:{seg:[['Cover',17],['AB1',12],['AB2',28],['KE2',28],['MYAN',14]],r:[1480,1520],tm:1500,tf:1450,lf:20,B:50,ab:14,cl:{R:['Round (AB1)',1,1,235,12,1,400,400],S:['Square (AB2+KE2)',2,3,320,56,2,710,540]}},
+skim:{seg:[['Cover',17],['AB3',12],['AB4',28],['KE1',28],['MYAN',21.5]],r:[1500,1540],tm:1520,tf:1400,lf:1.5,B:80,ab:21.5,cl:{R:['Round (AB3)',1,1,235,12,1,400,400],S:['Square (AB4+KE1)',2,3,320,56,2,710,540]}}};
+let HT='tap',HC='R',HM='C';
 const DTP={R:[['Rata² 0,3',.3],['Peak tapping 1,5',1.5]],S:[['Rata² 5',5],['Peak 11',11],['Peak maks 17',17]]};
+const MD={A:'A · Parabola sekitar cooler',B:'B · Brick belakang cooler',C:'C · Lubang & sekitar cooler'};
+const LGD={A:[['#b87333','Cooler tembaga'],['#5fc3d6','Brick (lining)'],['#bfeaff','Frozen line'],['#ff7a00','Molten / terkikis'],['#ff3b30','Area terkena panas']],B:[['#b87333','Cooler tembaga'],['#5fc3d6','Brick tersisa'],['#bfeaff','Frozen line'],['#ff7a00','Molten / terkikis'],['#ff3b30','Area terkena panas']],C:[['#b87333','Cooler tembaga'],['#8d5a3b','Brick sleeve'],['#bfeaff','Frozen line'],['#d8b57a','Clay'],['#ff7a00','Molten'],['#ff3b30','Area terkena panas']]};
 function hbuild(){const p=CF[HT],c=p.cl[HC];
- const F=[['lb','λ brick sleeve (W/mK)',2.8,.1],['n','Jumlah sirkuit/pipe cooler ini',c[5],1],['ti','Suhu air masuk (°C)',33,1],['tc','Tebal dinding cooler (cm)',7.5,.5],['lc','λ cooler tembaga (W/mK)',380,10],['tf','Suhu beku frozen line (°C)',p.tf,10],['lf','λ lapisan frozen (W/mK)',p.lf,.5],['cs','Suhu clay mengeras (°C)',900,50],['D','Ø luar sleeve di cooler (mm)',c[3],5],['L','Panjang sleeve di cooler (cm)',c[4],1],['B','Ø lubang awal (mm)',p.B,5]];
- $('hctl').innerHTML=`<div style="display:flex;gap:10px;flex-wrap:wrap"><label>Lubang <select id="ht" style="width:auto"><option value="tap">Taphole – FeNi</option><option value="skim">Skimhole – slag</option></select></label>
- <label>Cooler <select id="hc" style="width:auto">${Object.entries(p.cl).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select></label></div>
- <div class="f"><label style="grid-column:1/-1;flex-wrap:wrap">Suhu molten <b id="tmv"></b><input id="tm" type="range" min="${p.r[0]}" max="${p.r[1]}" step="1" value="${p.tm}"></label>
- <label style="grid-column:1/-1;flex-wrap:wrap"><span>ΔT air cooler (keluar−masuk, per sirkuit)</span> <b id="dtv"></b><input id="dt" type="range" min="0.05" max="20" step="0.05" value="${DTP[HC][0][1]}"><span style="width:100%;display:flex;gap:6px;flex-wrap:wrap">${DTP[HC].map(([n,v])=>`<button type="button" class="ib" data-dt="${v}" style="padding:4px 8px;font-size:12px">${n} °C</button>`).join('')}</span></label>
- ${F.map(([k,n,d,s])=>`<label>${n}<input id="h_${k}" type="number" step="${s}" value="${d}"></label>`).join('')}</div>`;
+ const F=[['lb','λ brick (W/mK)',2.8,.1],['n','Jumlah sirkuit cooler',c[5],1],['ti','Suhu air masuk (°C)',33,1],['tc','Tebal dinding tembaga (cm)',7.5,.5],['lc','λ tembaga (W/mK)',380,10],['tf','Suhu beku frozen (°C)',p.tf,10],['lf','λ frozen (W/mK)',p.lf,.5],['cs','Suhu clay mengeras (°C)',900,50],['D','Ø luar sleeve di cooler (mm)',c[3],5],['B','Ø lubang awal (mm)',p.B,5],['L','Panjang cooler (cm)',c[4],1],['W','Lebar cooler (mm)',c[6],10],['T','Tebal cooler (mm)',c[7],10],['ab','Panjang brick di belakang cooler (cm)',p.ab,.5],['at','Tebal brick di atas cooler (cm)',p.ab,.5]];
+ $('hctl').innerHTML=`<div class="ctl"><label>Lubang<select id="ht"><option value="tap">Taphole – FeNi</option><option value="skim">Skimhole – slag</option></select></label><label>Cooler<select id="hc">${Object.entries(p.cl).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select></label></div>
+ <div class="seg">${Object.entries(MD).map(([k,v])=>`<button type="button" data-m="${k}" class="${k==HM?'on':''}">${v}</button>`).join('')}</div>
+ <div class="sl"><div><span>Suhu molten</span><b id="tmv"></b></div><input id="tm" type="range" min="${p.r[0]}" max="${p.r[1]}" step="1" value="${p.tm}"></div>
+ <div class="sl"><div><span>ΔT air cooler (keluar−masuk, per sirkuit)</span><b id="dtv"></b></div><input id="dt" type="range" min="0.05" max="20" step="0.05" value="${DTP[HC][0][1]}"><div class="pre">${DTP[HC].map(([n,v])=>`<button type="button" data-dt="${v}">${n} °C</button>`).join('')}</div></div>
+ <details><summary>Parameter lanjutan (bisa diubah)</summary><div class="f">${F.map(([k,n,d,s])=>`<label>${n}<input id="h_${k}" type="number" step="${s}" value="${d}"></label>`).join('')}</div></details>`;
  $('ht').value=HT;$('hc').value=HC;$('ht').onchange=e=>{HT=e.target.value;HC='R';hbuild();hz()};$('hc').onchange=e=>{HC=e.target.value;hbuild();hz()};
  $('hctl').querySelectorAll('input').forEach(i=>i.oninput=hz);$('hctl').querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>{$('dt').value=b.dataset.dt;hz()});
- const sg=p.seg,sum=sg.reduce((a,b)=>a+b[1],0),X=n=>20+440*sg.slice(0,n).reduce((s,b)=>s+b[1],0)/sum;let sx='';
- sg.forEach(([n,v],i)=>{const x0=X(i),x1=X(i+1),on=i>=c[1]&&i<=c[2];sx+=`<rect x="${x0}" y="70" width="${x1-x0}" height="80" fill="${on?'#a8683f':'#8d5a3b'}" stroke="#0006"/><text x="${(x0+x1)/2}" y="16" font-size="10" text-anchor="middle" fill="var(--mu)">${n}</text><text x="${(x0+x1)/2}" y="206" font-size="10" text-anchor="middle" fill="var(--mu)">${v} cm</text>`});
- const a=X(c[1]),b=X(c[2]+1),m0=X(4),R='<animate attributeName="opacity" values=".55;.95;.55" dur="1s" repeatCount="indefinite"/>';
- $('hsvgw').innerHTML=`<div style="display:flex;gap:10px;flex-wrap:wrap"><svg viewBox="0 0 300 316" style="flex:1 1 260px;max-width:340px"><defs><pattern id="lv" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#ff5a00"/><path d="M0 15Q7 5 15 15T30 15V30H0Z" fill="#ffb300"/><animateTransform attributeName="patternTransform" type="translate" from="0 0" to="30 0" dur="1.4s" repeatCount="indefinite"/></pattern></defs>
- <circle cx="150" cy="150" r="140" fill="#b87333"/><circle cx="150" cy="150" r="132" fill="none" stroke="#4ac0ff" stroke-width="5" stroke-dasharray="14 10"><animate attributeName="stroke-dashoffset" from="48" to="0" dur=".9s" repeatCount="indefinite"/></circle>
- <circle cx="150" cy="150" r="118" fill="#8d5a3b"/><circle id="frz" cx="150" cy="150" r="20" fill="#bfeaff"/><circle id="mol" cx="150" cy="150" r="10" fill="url(#lv)"/><circle id="gh" cx="150" cy="150" r="10" fill="none" stroke="#fff" stroke-dasharray="3 3"/>
- <text x="150" y="310" font-size="11" text-anchor="middle" fill="var(--tx)">Penampang ujung panas ${c[0]} (putus² putih = lubang awal)</text></svg>
- <svg viewBox="0 0 540 225" style="flex:2 1 320px"><defs><linearGradient id="hg" x1="1" x2="0"><stop offset="0" stop-color="#ff3b30"/><stop offset="1" stop-color="#ffb300" stop-opacity=".3"/></linearGradient></defs>${sx}
- <rect x="460" y="55" width="80" height="110" fill="url(#lv)"/><text x="500" y="45" font-size="11" text-anchor="middle" fill="var(--tx)">Molten</text>
- <rect id="mer" x="460" y="70" width="0" height="80" fill="url(#lv)"/><rect id="mo" x="${m0}" y="70" width="${460-m0}" height="80" fill="none" stroke="var(--mu)" stroke-dasharray="4"/>
- <rect x="20" y="100" width="${440}" height="20" fill="#111" opacity=".6"/><rect id="hf" x="20" y="100" width="0" height="20" fill="#bfeaff"/><rect id="hl" x="20" y="105" width="0" height="10" fill="url(#lv)"/><rect id="cly" x="20" y="100" width="0" height="20" fill="#d8b57a"/>
- <rect id="fcr" x="460" y="62" width="0" height="96" rx="6" fill="#bfeaff" opacity=".9">${R}</rect>
- <rect x="${a}" y="40" width="${b-a}" height="30" fill="#b87333"/><rect x="${a}" y="150" width="${b-a}" height="30" fill="#b87333"/>
- <rect id="hz1" x="${b}" y="40" width="0" height="30" fill="url(#hg)">${R}</rect><rect id="hz2" x="${b}" y="150" width="0" height="30" fill="url(#hg)">${R}</rect>
- <text x="${(a+b)/2}" y="58" font-size="11" fill="#fff" text-anchor="middle">Copper cooler + air</text><text id="zt" x="${(a+b)/2}" y="34" font-size="11" font-weight="700" text-anchor="middle" fill="var(--tx)"></text></svg></div>`;
- hbuild.g={a,b,m0,Wc:440/sum}}
-function hz(){const g=k=>+$('h_'+k).value,tm=+$('tm').value,dT=+$('dt').value,c=CF[HT].cl[HC],sg=CF[HT].seg;$('tmv').textContent=tm+' °C';$('dtv').textContent=dT.toFixed(2)+' °C';
- const ro=g('D')/2000,L=g('L')/100,ri0=g('B')/2000,lb=g('lb'),Ao=2*Math.PI*ro*L,Q=Math.max(FQ*g('n')*1000/3600*4186*dT,50),q=Q/Ao,Tc=g('ti')+dT+10+q*g('tc')/100/g('lc'),K=2*Math.PI*lb*L,tf=g('tf');
- let ri=ro*Math.exp(-K*(tm-Tc)/Q),rm,Tb;
- if(ri>ri0){ri=Math.min(ri,ro*.97);rm=ri;Tb=tm}
- else{ri=ri0;Tb=Tc+Q*Math.log(ro/ri0)/K;rm=Tb<tf?Math.max(ri0*Math.exp(-2*Math.PI*g('lf')*L*(tf-Tb)/Q),.006):ri0}
- const qr=lb*(tm-Tc)/(ro*Math.log(ro/ri0)),Ae=Q/qr,fr=Ae/Ao,s=118/ro,G=hbuild.g,S=(i,o)=>{for(const k in o)$(i).setAttribute(k,o[k])},dl=ri-rm;
- const st=fr<=1?['Brick utuh – panas masih dalam kapasitas'+(dl>0.001?' (frozen line terbentuk)':''),dl>0.001?'#1c7ed6':'#2e9e44']:fr<=2?['MYAN (di luar cooler) mulai terkikis','#f08c00']:['MYAN habis, brick dalam cooler mulai menipis','#e03131'];
- const ef=Math.min(Math.max(fr-1,0),1),mL=sg[4][1],mp=(G.Wc*mL)*ef,xf=460-mp,fw=dl>0.001?Math.min(dl*1000*2.5+6,60):0;
- S('frz',{r:ri*s});S('mol',{r:rm*s});S('gh',{r:ri0*s});
- const pre=sg.slice(0,c[2]+1).reduce((a,b)=>a+b[1],0),Tbx=Math.max(Tb,Tc+1),cd=Math.min(pre,pre*(g('cs')-Tc)/(Tbx-Tc)),cx=20+cd*G.Wc,hw=Math.min(fr,1)*(G.b-G.a);
- S('mer',{x:xf,width:mp});S('mo',{x:G.m0});S('fcr',{x:xf,width:fw});S('hz1',{x:G.b-hw,width:hw});S('hz2',{x:G.b-hw,width:hw});
- S('hf',{x:cx,width:Math.max(xf-cx,0),height:dl>0.001?20:0});S('hl',{x:cx,width:Math.max(xf-cx,0),height:20*Math.min(rm/ri0,1)-0,y:110-10*Math.min(rm/ri0,1)});S('cly',{width:Math.max(cx-20,0)});
- $('zt').textContent='Zona panas '+(Math.min(fr,1)*g('L')).toFixed(1)+' dari '+g('L')+' cm'+(fr>1?' (penuh)':'');
- const mm=x=>(x*1000).toFixed(0),pc=Math.min(fr*100,100);
- $('hban').innerHTML=`<div class="hc" style="grid-template-columns:1fr"><div style="border-color:var(--ac)"><span><b style="display:inline;font-size:13px">Mode terbalik: ΔT → luas area cooler terkena panas</b> · ${c[0]} · ΔT ${dT.toFixed(2)} °C × ${g('n')} sirkuit × ${FQ} m³/h → Q ${(Q/1000).toFixed(2)} kW</span>
- <b style="font-size:26px">${Ae.toFixed(2)} m² <small style="font-size:14px;color:var(--mu)">(${(fr*100).toFixed(0)}% dari luas cooler ${Ao.toFixed(2)} m²)</small></b>
- <div style="height:14px;border-radius:8px;background:var(--bd);overflow:hidden;margin:8px 0"><div style="height:100%;width:${pc}%;background:linear-gradient(90deg,#ffb300,#ff3b30)"></div></div>
- <span>Panas mengenai ± ${(Math.min(fr,1)*g('L')).toFixed(1)} cm dari ${g('L')} cm panjang cooler, dihitung dari ujung yang dekat furnace${fr>1?`. Melebihi 100% (setara ${fr.toFixed(1)}× luas cooler): panas lebih besar dari yang bisa dilepas brick utuh`:''}.</span></div></div><div class="chips"><span class="chip" style="background:${st[1]};color:#fff;border-color:${st[1]}">${st[0]}</span></div>`;
- $('hout').innerHTML=`<div class="hc">
- <div><b>${(mL*(1-ef)).toFixed(1)} cm</b><span>Sisa MYAN dari ${mL} cm (di luar cooler, paling rawan terkikis)</span></div>
- <div><b>${mm(ro-ri)} mm</b><span>Sisa dinding brick di ujung panas cooler dari ${mm(ro-ri0)} mm</span></div>
- <div><b>${mm(dl)} mm</b><span>Tebal frozen line · lubang aktif Ø${mm(2*rm)} mm (awal Ø${mm(2*ri0)})</span></div>
- <div><b>${cd.toFixed(1)} cm${Tb<g('cs')?'+':''}</b><span>Penetrasi clay dari cover plate (clay ${g('cs')} °C)</span></div>
- <div><b>${(q/1000).toFixed(1)} kW/m²</b><span>Heat flux rata-rata pada cooler · luas lubang ${(2*Math.PI*ri0*L).toFixed(3)} m²</span></div>
- <div><b>${Tc.toFixed(0)} / ${Tb.toFixed(0)} °C</b><span>Suhu dinding cooler / dinding lubang brick</span></div></div>
- <p class="warn">Model konduksi radial tunak (silinder ekuivalen). Round = AB1/AB3; Square = AB2+KE2 / AB4+KE1 (satu cooler, ΔT per sirkuit — isi jumlah sirkuit sesuai kenyataan). Brick di dalam cooler terlindungi: yang pertama terkikis adalah MYAN di ujung panas, baru brick dalam cooler bila beban melebihi 200%. Suhu beku, λ frozen, suhu clay adalah asumsi. ΔT puncak saat tapping sesaat; pakai ΔT rata-rata untuk menilai kondisi.</p>`}
+ $('hctl').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{HM=b.dataset.m;$('hctl').querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x==b));hz()})}
+function cc(){const g=k=>+$('h_'+k).value,tm=+$('tm').value,dT=+$('dt').value,p=CF[HT],c=p.cl[HC],tcm=g('tc')/100,lc=g('lc'),lb=g('lb'),tf=g('tf');
+ const W=g('W')/1000,Tt=g('T')/1000,L=g('L')/100,top=L*W,rear=Tt*W,Ao=HM=='A'?top+rear:HM=='B'?rear:top;
+ const ro=g('D')/2000,ri0=g('B')/2000,L0=g('ab')/100,Lt=g('at')/100,Q=Math.max(FQ*g('n')*1000/3600*4186*dT,50),q=Q/Ao,Tc=g('ti')+dT+10+q*tcm/lc;
+ let ri=ro*Math.exp(-lb*(tm-Tc)/(q*ro)),rm,Tb;
+ if(ri>ri0){ri=Math.min(ri,ro*.97);rm=ri;Tb=tm}else{ri=ri0;Tb=Tc+q*ro*Math.log(ro/ri0)/lb;rm=Tb<tf?Math.max(ri0*Math.exp(-g('lf')*(tf-Tb)/(q*ro)),.006):ri0}
+ const sl=x=>{const Lr=lb*(tm-Tc)/q;if(Lr<x)return[Math.max(Lr,.005),0];const Th=Tc+q*x/lb;return[x,Th<tf?Math.min(g('lf')*(tf-Th)/q,.15):0]};
+ const[br,dz]=sl(L0),[bt,dzt]=sl(Lt),qr=HM=='C'?lb*(tm-Tc)/(ro*Math.log(ro/ri0)):lb*(tm-Tc)/L0,fr=q/qr,Ae=Q/qr;
+ const pre=p.seg.slice(0,c[2]+1).reduce((a,b)=>a+b[1],0),Tbx=Math.max(Tb,Tc+1),cd=Math.min(pre,pre*(g('cs')-Tc)/(Tbx-Tc));
+ return{g,tm,dT,p,c,ro,L,ri0,ri,rm,Tb,Tc,Q,q,Ae,fr,Ao,top,rear,W,Tt,L0,Lt,br,dz,bt,dzt,cd}}
+const LV='<defs><pattern id="lv" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#ff5a00"/><path d="M0 15Q7 5 15 15T30 15V30H0Z" fill="#ffb300"/><animateTransform attributeName="patternTransform" type="translate" from="0 0" to="30 0" dur="1.4s" repeatCount="indefinite"/></pattern></defs>';
+const WTR=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#b87333"/><path d="M${x+8} ${y+h/2}H${x+w-8}" stroke="#4ac0ff" stroke-width="6" stroke-dasharray="12 9" fill="none"><animate attributeName="stroke-dashoffset" from="42" to="0" dur=".8s" repeatCount="indefinite"/></path>`;
+const T=(x,y,t,o='')=>`<text x="${x}" y="${y}" font-size="15" text-anchor="middle" fill="var(--tx)" ${o}>${t}</text>`;
+const GL=(a)=>`<animate attributeName="opacity" values=".4;1;.4" dur="1s" repeatCount="indefinite"/>`;
+const cmx=x=>(x*100).toFixed(1).replace('.',',');
+function svgB(c){const s=300/c.L0,xb=90+s*c.br,xf=Math.min(xb+(c.br>=c.L0?c.dz*s:0),510);
+ return `<svg viewBox="0 0 640 250">${LV}${WTR(20,40,70,150)}<rect x="90" y="60" width="300" height="110" fill="none" stroke="var(--mu)" stroke-dasharray="5"/><rect x="90" y="60" width="${xb-90}" height="110" fill="#5fc3d6"/>
+ <rect x="${xb}" y="60" width="${390-xb}" height="110" fill="url(#lv)"/><rect x="390" y="40" width="250" height="150" fill="url(#lv)"/><rect x="${xb}" y="60" width="${xf-xb}" height="110" fill="#bfeaff" opacity=".92"><animate attributeName="opacity" values=".6;.95;.6" dur="1.2s" repeatCount="indefinite"/></rect>
+ <rect x="90" y="105" width="${xb-90}" height="20" fill="#111" opacity=".6"/><line x1="90" y1="40" x2="90" y2="190" stroke="#ff3b30" stroke-width="6">${GL()}</line>${T(55,215,'Cooler')}${T((90+xb)/2,35,`Sisa brick ${cmx(c.br)} cm`,'font-weight="700"')}${T(240,235,`Panjang brick awal ${cmx(c.L0)} cm`)}${c.dz>.003?T(Math.min((xb+xf)/2+40,590),35,`Frozen ${c.dz>=.15?'≥ ':''}${cmx(c.dz)} cm`,'font-weight="700" fill="#0a6"'):''}${T(575,215,'Molten')}</svg>`}
+function svgA(c){const s=.4,cy=195,Lc=c.L*1000*s,Hc=c.Tt*1000*s,x0=60,xR=x0+Lc,yT=cy-Hc/2,yB=cy+Hc/2,Lw=c.L0*1000*s,Lh=c.Lt*1000*s,brp=c.br*1000*s,btp=c.bt*1000*s,fz=Math.min(c.dz*1000*s,40),fzt=Math.min(c.dzt*1000*s,40),xo=xR+Lw,r=Math.min(Lh/2+10,30),yA=yT-Lh/2,xA=xR+Lw/2,bh=c.g('D')*s;
+ return `<svg viewBox="0 0 640 360">${LV}<rect x="${x0}" y="0" width="${640-x0}" height="${yB}" fill="url(#lv)"/><rect x="${x0}" y="${yB}" width="${640-x0}" height="${360-yB}" fill="#8d5a3b"/>
+ <rect x="${x0}" y="${yT-Lh}" width="${xo-x0}" height="${Lh}" fill="#5fc3d6"/><rect x="${xR}" y="${yT}" width="${Lw}" height="${Hc}" fill="#5fc3d6"/>
+ <rect x="${x0}" y="${yT-Lh}" width="${xo-x0}" height="${Lh-btp}" fill="url(#lv)"/><rect x="${xR+brp}" y="${yT}" width="${Lw-brp}" height="${Hc}" fill="url(#lv)"/>
+ ${fz>0?`<rect x="${xo}" y="${yT}" width="${fz}" height="${Hc}" fill="#bfeaff" opacity=".9">${GL()}</rect>`:''}${fzt>0?`<rect x="${x0}" y="${yT-Lh-fzt}" width="${xo-x0}" height="${fzt}" fill="#bfeaff" opacity=".9">${GL()}</rect>`:''}
+ <rect x="${x0}" y="${yT}" width="${Lc}" height="${Hc}" fill="#b87333"/><rect x="${x0}" y="${cy-bh/2}" width="${Lc}" height="${bh}" fill="#8d5a3b"/><rect x="${x0}" y="${cy-10}" width="${Lc+brp}" height="20" fill="#111" opacity=".65"/>
+ <line x1="${x0}" y1="${yT}" x2="${xR}" y2="${yT}" stroke="#ff3b30" stroke-width="7">${GL()}</line><line x1="${xR}" y1="${yT}" x2="${xR}" y2="${yB}" stroke="#ff3b30" stroke-width="7">${GL()}</line>
+ <path d="M${x0+30} ${yA} H${xA-r} A${r} ${r} 0 0 1 ${xA} ${yA+r} V${cy+Hc*.35}" fill="none" stroke="#ff3b30" stroke-width="5" stroke-dasharray="14 8"><animate attributeName="stroke-dashoffset" from="44" to="0" dur=".9s" repeatCount="indefinite"/></path>
+ ${T(x0+Lc/2,cy+bh/2+22,'Cooler','fill="#fff" font-weight="700"')}${T(x0+(xo-x0)/2,Math.max(yT-Lh-fzt-8,16),`Sisa brick atas ${cmx(c.bt)} cm`,'font-weight="700"')}${T(Math.min(xo+75,570),cy,`Sisa belakang ${cmx(c.br)} cm`,'font-weight="700" fill="#fff"')}${T(320,350,'Brick di bawah cooler (tidak ada molten)','fill="#fff"')}</svg>`}
+function svgC(c){const sg=c.p.seg,sum=sg.reduce((a,b)=>a+b[1],0),X=n=>20+440*sg.slice(0,n).reduce((s,b)=>s+b[1],0)/sum,k=c.c,Wc=440/sum;let sx='';
+ sg.forEach(([n,v],i)=>{const x0=X(i),x1=X(i+1),on=i>=k[1]&&i<=k[2];sx+=`<rect x="${x0}" y="70" width="${x1-x0}" height="80" fill="${on?'#a8683f':'#8d5a3b'}" stroke="#0006"/>${T((x0+x1)/2,20,n)}${T((x0+x1)/2,214,v+' cm','font-size="14"')}`});
+ const a=X(k[1]),b=X(k[2]+1),ef=Math.min(Math.max(c.fr-1,0),1),mp=Wc*c.p.seg[4][1]*ef,xf=460-mp,dl=c.ri-c.rm,fw=dl>.001?Math.min(dl*2500+6,60):0,cx=20+c.cd*Wc,hw=Math.min(c.fr,1)*(b-a),s=.3,cw=c.W*1000*s,ch=c.Tt*1000*s,x0=150-cw/2,y0=110-ch/2,hh=Math.min(c.rm/c.ri0,1);
+ return `<div class="two"><svg viewBox="0 0 300 240" style="max-width:360px">${LV}<rect x="${x0}" y="${y0}" width="${cw}" height="${ch}" rx="6" fill="#b87333"/><rect x="${x0+10}" y="${y0+10}" width="${cw-20}" height="${ch-20}" rx="10" fill="none" stroke="#4ac0ff" stroke-width="4" stroke-dasharray="12 8"><animate attributeName="stroke-dashoffset" from="40" to="0" dur=".9s" repeatCount="indefinite"/></rect>
+ <circle cx="150" cy="110" r="${c.ro*1000*s}" fill="#8d5a3b"/><circle cx="150" cy="110" r="${c.ri*1000*s}" fill="#bfeaff"/><circle cx="150" cy="110" r="${c.rm*1000*s}" fill="url(#lv)"/><circle cx="150" cy="110" r="${c.ri0*1000*s}" fill="none" stroke="#fff" stroke-dasharray="3 3"/>
+ <line x1="${x0}" y1="${y0}" x2="${x0+cw}" y2="${y0}" stroke="#ff3b30" stroke-width="7">${GL()}</line>${T(150,y0-10,'Area terkena panas = bagian atas','font-size="13" font-weight="700"')}${T(150,y0+ch+22,'Bawah: brick, tidak ada molten','font-size="13"')}${T(150,y0+ch+40,'Lubang tetap dialiri molten','font-size="13"')}</svg>
+ <svg viewBox="0 0 540 235">${LV}${sx}<rect x="460" y="55" width="80" height="110" fill="url(#lv)"/><rect x="${xf}" y="70" width="${mp}" height="80" fill="url(#lv)"/><rect x="20" y="100" width="440" height="20" fill="#111" opacity=".6"/><rect x="${cx}" y="100" width="${Math.max(xf-cx,0)}" height="20" fill="#bfeaff" ${dl>.001?'':'opacity="0"'}/><rect x="${cx}" y="${110-10*hh}" width="${Math.max(xf-cx,0)}" height="${20*hh}" fill="url(#lv)"/><rect x="20" y="100" width="${Math.max(cx-20,0)}" height="20" fill="#d8b57a"/>
+ <rect x="${xf}" y="62" width="${fw}" height="96" rx="6" fill="#bfeaff" opacity=".9">${GL()}</rect>
+ ${WTR(a,40,b-a,30)}<rect x="${a}" y="150" width="${b-a}" height="30" fill="#b87333"/><rect x="${b-hw}" y="40" width="${hw}" height="30" fill="#ff3b30" opacity=".6">${GL()}</rect>${T((a+b)/2,32,'Zona panas (atas)','font-weight="700"')}${T((a+b)/2,170,'bawah: brick','font-size="13" fill="#fff"')}</svg></div>`}
+function hz(){const c=cc(),g=c.g,mm=x=>(x*1000).toFixed(0),pc=Math.min(c.fr*100,100),m2=x=>x.toFixed(3).replace('.',',');
+ $('tmv').textContent=c.tm+' °C';$('dtv').textContent=c.dT.toFixed(2)+' °C';
+ const ef=Math.min(Math.max(c.fr-1,0),1);
+ const st=HM=='C'?(c.fr<=1?['Brick utuh – panas masih dalam kapasitas'+(c.ri-c.rm>.001?' (frozen line terbentuk)':''),c.ri-c.rm>.001?'#1c7ed6':'#2e9e44']:c.fr<=2?['MYAN (di luar cooler) mulai terkikis','#f08c00']:['MYAN habis, brick dalam cooler mulai menipis','#e03131']):
+ (c.fr<=1?['Brick utuh'+(c.dz>.003?' + frozen line di depan brick':''),c.dz>.003?'#1c7ed6':'#2e9e44']:['Brick terkikis – sisa '+cmx(c.br)+' cm dari '+cmx(c.L0)+' cm',c.fr<=2?'#f08c00':'#e03131']);
+ const ad=HM=='A'?`atas ${m2(c.top)} + belakang ${m2(c.rear)} m² (≈ ¾ lingkar)`:HM=='B'?`muka belakang ${c.Tt*1000}×${c.W*1000} mm`:`muka atas ${c.L*1000}×${c.W*1000} mm`;
+ $('hban').innerHTML=`<div class="card" style="border-color:var(--ac)"><div class="mu">Luas area cooler terkena panas · ${c.c[0]} · ${MD[HM]}</div><div class="big2">${m2(c.Ao)} m² <small>${ad}</small></div>
+ <div class="mu">ΔT ${c.dT.toFixed(2)} °C × ${g('n')} sirkuit × ${FQ} m³/h → beban panas <b>${(c.Q/1000).toFixed(2)} kW</b> → heat flux <b>${(c.q/1000).toFixed(1)} kW/m²</b></div>
+ <div class="mu">Beban terhadap kapasitas brick utuh: <b>${(c.fr*100).toFixed(0)}%</b> — luas yang dibutuhkan agar brick tetap utuh: <b>${c.Ae.toFixed(2)} m²</b> (luas terkena panas aktual ${m2(c.Ao)} m²)</div><div class="bar2"><i style="width:${pc}%"></i></div></div><div class="chips" style="margin-top:8px"><span class="chip" style="background:${st[1]};color:#fff;border-color:${st[1]}">${st[0]}</span></div>`;
+ $('hvt').textContent=MD[HM]+' — '+c.c[0];$('hlg').innerHTML=LGD[HM].map(([k,n])=>`<span><i style="background:${k}"></i>${n}</span>`).join('');
+ $('hsvgw').innerHTML=HM=='A'?svgA(c):HM=='B'?svgB(c):svgC(c);
+ $('hcap').textContent=HM=='A'?'Penampang samping: panas merambat dari molten melalui brick ke cooler dalam pola busur (parabola) yang mengenai bagian atas dan belakang cooler (≈ ¾ lingkar). Bagian bawah cooler berupa brick sehingga tidak ada molten.':HM=='B'?'Brick di belakang cooler ke arah molten (horizontal): garis putus-putus = panjang awal, biru muda = brick tersisa, oranye = terkikis. Area terkena panas = muka belakang cooler.':'Kiri: penampang cooler — lubang tetap dialiri molten, tetapi area terkena panas hanya bagian atas cooler. Kanan: tampak samping dengan clay, frozen line di dalam lubang, dan MYAN di ujung.';
+ const rows=HM=='C'?[[mm(c.ro-c.ri)+' mm',`Sisa dinding brick di sekitar lubang (awal ${mm(c.ro-c.ri0)} mm)`],[mm(c.ri-c.rm)+' mm',`Tebal frozen line · lubang aktif Ø${mm(2*c.rm)} mm`],[c.cd.toFixed(1)+' cm'+(c.Tb<g('cs')?'+':''),`Penetrasi clay dari cover plate (clay ${g('cs')} °C)`],[(c.Ao>0?m2(c.top):0)+' m²','Luas muka atas cooler (panjang × lebar)']]:
+ HM=='B'?[[cmx(c.br)+' cm',`Sisa brick belakang cooler dari ${cmx(c.L0)} cm (${(c.br/c.L0*100).toFixed(0)}%)`],[cmx(c.L0-c.br)+' cm','Kedalaman terkikis'],[(c.dz>=.15?'≥ ':'')+cmx(c.dz)+' cm','Tebal frozen line di depan brick'],[m2(c.rear)+' m²','Luas muka belakang cooler (tebal × lebar)']]:
+ [[cmx(c.br)+' cm',`Sisa brick belakang dari ${cmx(c.L0)} cm`],[cmx(c.bt)+' cm',`Sisa brick atas dari ${cmx(c.Lt)} cm`],[(c.dz>=.15?'≥ ':'')+cmx(c.dz)+' cm','Tebal frozen line (belakang)'],[m2(c.top)+' + '+m2(c.rear)+' m²','Luas muka atas + belakang cooler']];
+ rows.push([c.Tc.toFixed(0)+' / '+(HM=='C'?c.Tb:c.tm).toFixed(0)+' °C','Suhu dinding cooler / permukaan panas brick'],[(c.Q/1000).toFixed(2)+' kW','Beban panas total cooler']);
+ $('hout').innerHTML=`<div class="hc">${rows.map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('')}</div>`;
+ $('hnt').innerHTML=`<p>Luas terkena panas dihitung dari dimensi cooler Square: panjang 560, lebar 710, tebal 540 mm (gambar E371-5093-ST/II.1 dan laporan inspeksi). Mode A = muka atas (560×710) + belakang (540×710); mode B = belakang saja; mode C = atas saja. Ukuran cooler Round belum ada di data (diasumsikan 400×400 mm, panjang 120 mm).</p><p>Model konduksi tunak: heat flux = beban panas ÷ luas terkena panas. Panjang brick di belakang dan di atas cooler (default ${c.p.seg[4][1]} cm = MYAN) adalah estimasi. Suhu beku, λ frozen, suhu clay adalah asumsi — kalibrasi dengan data aktual. ΔT puncak saat tapping bersifat sesaat; gunakan ΔT rata-rata.</p>`}
 let UN=false,LB=null;const PH='5a5770fe3a5dec2f47e92532acf6059f6df48c249eaa46124069303f67a25efd';
 function lock(b){LB=b;$('lk').classList.add('show');$('lkp').value='';$('lke').textContent='';setTimeout(()=>$('lkp').focus(),50)}
-async function unlock(){const v=$('lkp').value.trim();let h='';try{h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){}
- if(h==PH){UN=true;$('lk').classList.remove('show');LB.click()}else{$('lke').textContent='Password salah.';$('lkp').select()}}
+const fh=s=>{let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h};
+async function unlock(){const v=$('lkp').value.trim();let h='',ok=false;try{h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){ok=fh(v)==1119617699}
+ if(h==PH||ok){UN=true;$('lk').classList.remove('show');LB.click()}else{$('lke').textContent='Password salah.';$('lkp').select()}}
 $('lkg').onclick=unlock;$('lkp').addEventListener('keydown',e=>{if(e.key=='Enter')unlock()});$('lkc').onclick=()=>$('lk').classList.remove('show');
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.v=='v2'&&!UN){lock(b);return}document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x==b));$('v1').hidden=b.dataset.v!='v1';$('v2').hidden=b.dataset.v!='v2';if(b.dataset.v=='v2'){$('sheet').classList.remove('show');hz()}});
 $('fq').oninput=e=>{FQ=+e.target.value||5;if($('sheet').classList.contains('show')&&LF)LF();if(!$('v2').hidden)hz()};
