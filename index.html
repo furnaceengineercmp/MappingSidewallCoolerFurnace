@@ -1232,30 +1232,35 @@ $('hmcpt').onclick=async()=>{if(!Object.keys(HM.vals).length){say('Belum ada dat
 /* ---------- OCR gambar (opsional, perlu internet saat pertama dipakai) ---------- */
 const loadTess=()=>window.Tesseract?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=res;s.onerror=()=>rej(new Error('pustaka OCR tidak bisa diunduh (cek internet)'));document.head.appendChild(s)});
 /* pengolah teks hasil OCR legend Grafana (murni, tanpa DOM) */
-function ocrRows(text,known){const list=[],ragu=[];let fixed=0;const pad=n=>String(n).padStart(2,'0');
- text.split(/\r?\n/).forEach(l0=>{
-  const m=l0.match(/(?<![A-Za-z0-9])[L|Il1!]?\s?([A-D])\s?(\d{1,3})\s?([AB8]{1,2})(?![A-Za-z0-9])/);if(!m)return;
-  let suf=m[3].slice(-1);const num=parseInt(m[2],10);
-  const rest=l0.slice(m.index+m[0].length).replace(/°\s*[Cc]/g,' ').replace(/,/g,'.');
-  const toks=rest.match(/\d+(?:\.\d+)?/g)||[];
-  const nums=toks.slice(0,4).map(t=>{if(t.includes('.'))return +t;if(t.length>=3){fixed++;return +t/100}if(t.length==2){fixed++;return +t/10}return +t});
-  const tagOf=n=>'L'+m[1]+String(n).padStart(2,'0')+(suf==='8'?'B':suf);
-  const row={w:m[1],n:num,suf:suf==='8'?'B':suf,nums,txt:m[0].trim(),bad:null};
-  if(suf==='8')fixed++;
-  if(nums.length<3)row.bad='angka kurang';
-  else if(nums.some(x=>!(x>=0&&x<=12)))row.bad=nums.join('/')+' tak wajar';
-  else{const a=nums.length==4?{l:nums[0],m:nums[1],lo:nums[2],hi:nums[3]}:{l:nums[0],m:null,lo:nums[1],hi:nums[2]},e=.0001;
-   if(!(a.lo<=a.l+e&&a.l<=a.hi+e&&(a.m==null||(a.lo<=a.m+e&&a.m<=a.hi+e))))row.bad=nums.join('/')+' tidak konsisten'}
-  if(!row.bad&&num<1)row.bad='nomor tag tidak valid';
-  list.push(row)});
+function ocrRows(text,known){const ragu=[];let fixed=0;const pad=n=>String(n).padStart(2,'0');
+ const RE=/(?<![A-Za-z0-9])[L|Il1!]?\s?([A-D])\s?(\d{1,3})\s?([AB8]{1,2})(?![A-Za-z0-9])/g,list=[];
+ // satu baris bisa memuat dua tabel berdampingan -> pecah per tag
+ text.split(/\r?\n/).forEach(l0=>{const ms=[...l0.matchAll(RE)];ms.forEach((m,k)=>{const end=k+1<ms.length?ms[k+1].index:l0.length,
+   rest=l0.slice(m.index+m[0].length,end).replace(/°\s*[Cc]/g,' ').replace(/,/g,'.'),toks=rest.match(/\d+(?:\.\d+)?/g)||[],suf=m[3].slice(-1)==='8'?'B':m[3].slice(-1);
+   if(m[3].slice(-1)==='8')fixed++;
+   const nums=toks.slice(0,4).map(t=>{if(t.includes('.'))return +t;if(t.length>=3){fixed++;return +t/100}if(t.length==2){fixed++;return +t/10}return +t});
+   list.push({w:m[1],n:parseInt(m[2],10),suf,nums,txt:m[0].trim(),raw:nums.slice(),bad:null})})});
+ // urutan kolom statistik tidak sama antar panel: pilih urutan yang paling konsisten
+ const SPECS=[['mean','min','max'],['min','max','mean'],['mean','max','min'],['min','mean','max'],['max','min','mean'],['max','mean','min']],e=.0001;
+ const conv=(nums,spec)=>{const a={l:nums[0]};spec.forEach((s,i)=>a[s]=nums[i+1]);return a};
+ const okA=a=>a.min<=a.l+e&&a.l<=a.max+e&&a.min<=a.mean+e&&a.mean<=a.max+e;
+ const four=list.filter(r=>r.nums.length==4&&r.nums.every(x=>x>=0&&x<=12));
+ let best=SPECS[0],bs=-1;SPECS.forEach(sp=>{const sc=four.filter(r=>okA(conv(r.nums,sp))).length;if(sc>bs){bs=sc;best=sp}});
+ const ordered=[best,...SPECS.filter(s=>s!==best)];
+ list.forEach(r=>{const x=r.nums;
+  if(x.length<3){r.bad='angka kurang';return}
+  if(x.some(v=>!(v>=0&&v<=12))){r.bad=x.join('/')+' tak wajar';return}
+  if(x.length==4){const sp=ordered.find(s=>okA(conv(x,s)));if(!sp){r.bad=x.join('/')+' tidak konsisten';return}const a=conv(x,sp);r.nums=[a.l,a.mean,a.min,a.max]}
+  else{const lo=Math.min(x[1],x[2]),hi=Math.max(x[1],x[2]);if(!(lo<=x[0]+e&&x[0]<=hi+e)){r.bad=x.join('/')+' tidak konsisten';return}r.nums=[x[0],lo,hi]}
+  if(r.n<1)r.bad='nomor tag tidak valid'});
  // tag ganda dengan isi berbeda = salah baca
  const seen={};list.forEach(r=>{if(r.bad)return;const k=r.w+r.n+r.suf,v=r.nums.join('/');if(seen[k]!==undefined&&seen[k]!==v)r.bad='duplikat nomor';else seen[k]=v});
  // perbaiki deretan baris rusak di antara dua tag bernomor urut (mis. LC1B yang sebenarnya LC11B)
  for(let i=0;i<list.length;){if(!list[i].bad){i++;continue}let j=i;while(j<list.length&&list[j].bad)j++;
   const p=list[i-1],q=list[j];const ok=p&&q&&!p.bad&&!q.bad&&p.w==q.w&&p.suf==q.suf&&q.n-p.n-1==j-i;
-  for(let k=i;k<j;k++){const r=list[k];if(ok&&r.nums.length>=3&&!r.bad.includes('tak')&&!r.bad.includes('tidak konsisten')){r.n=p.n+1+(k-i);r.bad=null;r.fixedN=true;fixed++}}
+  for(let k=i;k<j;k++){const r=list[k];if(ok&&r.bad=='duplikat nomor'||ok&&r.bad=='nomor tag tidak valid'){r.n=p.n+1+(k-i);r.bad=null;fixed++}}
   i=j}
- const rows={};list.forEach(r=>{const tag='L'+r.w+String(r.n).padStart(2,'0')+r.suf;if(r.bad){ragu.push({tag:'L'+r.w+pad(r.txt.replace(/\D/g,'')||'0')+r.suf,why:r.bad});return}if(!rows[tag])rows[tag]=r.nums});
+ const rows={};list.forEach(r=>{const tag='L'+r.w+pad(r.n)+r.suf;if(r.bad){ragu.push({tag:'L'+r.w+pad(r.txt.replace(/\D/g,'')||'0')+r.suf,why:r.bad});return}if(!rows[tag])rows[tag]=r.nums});
  const byW={};Object.keys(rows).forEach(t=>{(byW[t[1]]=byW[t[1]]||[]).push(parseInt(t.slice(2)))});
  Object.keys(rows).forEach(t=>{const a=byW[t[1]].slice().sort((x,y)=>x-y);if(a.length>=5){const md=a[a.length>>1];if(Math.abs(parseInt(t.slice(2))-md)>45){ragu.push({tag:t,why:'nomor jauh dari tag lain'});delete rows[t]}}});
  return{rows,ragu,fixed}}
@@ -1276,7 +1281,7 @@ async function ocrImages(files){if(busy)return;exitHist();files=files.filter(f=>
   await w.terminate();
   const txt=Object.keys(rows).map(t=>t+', '+rows[t].join(', ')).join('\n'),r=parse(txt),r_=r.vals,keep=$('hmadd').checked?{...HM.vals}:{};
   if(!$('hmadd').checked)HM.ocr=new Set();Object.keys(r.vals).forEach(t=>HM.ocr.add(norm(t)));Object.assign(keep,r.vals);
-  const seen=new Set(),rg=ragu.filter(r=>{const k=norm(r.tag)+r.why;if(norm(r.tag) in r_||seen.has(k))return false;seen.add(k);return true});
+  const seen=new Set(),rg=ragu.filter(r=>{const k=norm(r.tag)+r.why;if(!PCM[norm(r.tag)]||norm(r.tag) in r_||seen.has(k))return false;seen.add(k);return true});
   if(!$('hmadd').checked)HM.log=[];
   setData(keep,$('hmadd').checked?HM.exp:{});
   logAdd(`🖼 OCR ${files.length} gambar`,`<b>${Object.keys(r.vals).length}</b> tag terbaca${fixed?`, ${fixed} angka/huruf diperbaiki otomatis`:''}${rg.length?`, <span class="w">${rg.length} baris ditolak</span> (angka tidak konsisten / tag meragukan)`:''}.`,rg)}
