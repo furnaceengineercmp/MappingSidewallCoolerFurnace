@@ -212,6 +212,7 @@ html[data-skin=putih]:not(#_){--bg:#ffffff;--card:#ffffff;--tx:#111111;--mu:#666
  <div class="hm-note" id="hmimg" hidden></div>
 </div>
 <div class="card hm-opt">
+ <div class="hm-r"><span>Tampilan peta</span><div class="seg" id="hmv"><button type="button" data-v="cooler" class="on">Per cooler</button><button type="button" data-v="pipe">Per pipa (ΔT)</button></div></div>
  <div class="hm-r"><span>Nilai ΔT yang dipakai</span><div class="seg" id="hmm"><button type="button" data-m="last" class="on">Terakhir</button><button type="button" data-m="mean">Rata-rata</button><button type="button" data-m="max">Maks</button></div></div>
  <div class="hm-r"><span>Tampilkan</span><div class="seg" id="hms"><button type="button" data-s="q" class="on">Heat flux</button><button type="button" data-s="dt">ΔT</button></div></div>
  <div class="hm-r"><span>Kode cooler V</span><div class="seg" id="hmc"><button type="button" data-c="I" class="on">I (seperti DCS)</button><button type="button" data-c="V">V</button></div></div>
@@ -225,6 +226,7 @@ html[data-skin=putih]:not(#_){--bg:#ffffff;--card:#ffffff;--tx:#111111;--mu:#666
 <div class="hm-note hmhb" id="hmhb" hidden></div>
 <div class="hm-s" id="hmexs"></div>
 <div class="hmg" id="hmmap"></div>
+<details class="card hm-au" id="hmanomc" open style="margin-top:12px"><summary><b>Anomali pipa</b> <span class="mu" id="hmans"></span></summary><div id="hmanb"></div></details>
 <div class="card" style="margin-top:12px"><b>Paling panas</b> <span class="mu">— klik untuk melihat pipe dan lokasinya</span><div id="hmtop" class="mu">–</div></div>
 <div class="hmpop" id="hmpop" hidden><div class="hmpb" id="hmpb"></div></div>
 <h3 class="hm-h3">Grafik</h3>
@@ -1032,7 +1034,7 @@ g$('tp').value='Y';g$('vw').value='w';mark();fillIds();totalFlow();prevUpdate();
 <script>
 (function(){
 const $=id=>document.getElementById(id),K=1000*4186/3600,FF="Arial,Helvetica,sans-serif";
-const HM={log:[],ocr:new Set(),vals:{},exp:{},metric:'last',show:'q',code:'I',res:{},sel:null,un:[],sq:[],fb:0};
+const HM={view:'cooler',an:{pipes:new Map(),swaps:[],coolers:new Set(),cool:new Map()},log:[],ocr:new Set(),vals:{},exp:{},metric:'last',show:'q',code:'I',res:{},sel:null,un:[],sq:[],fb:0};
 const WALLS=[['A','TAPPING SIDE','SOUTH','NORTH','Timur'],['B','SKIMMING SIDE','NORTH','SOUTH','Barat'],['C','NORTH SIDE','EAST','WEST','Utara'],['D','SOUTH SIDE','WEST','EAST','Selatan']];
 const SC={E:'#f08c00',V:'#1c7ed6',Y:'#2f9e44'};
 const THs={tx:'var(--tx)',mu:'var(--mu)',bd:'var(--bd)',ac:'var(--ac)',card:'var(--card)'},THx={tx:'#1c2530',mu:'#5f6b7a',bd:'#d5dbe3',ac:'#0a5fd0',card:'#ffffff'};
@@ -1086,8 +1088,8 @@ const T=(x,y,t,o)=>`<text x="${x}" y="${y}" font-family="${FF}" ${o}>${t}</text>
 function mapWall(a,th,hi){const w=WALLS.find(x=>x[0]==a),wide=a=='C'||a=='D',W=wide?1000:560,rh=44,top=44,H=top+3*rh+6;
  let s=T(W/2,16,'('+w[1]+')',`text-anchor="middle" font-size="14" font-weight="700" fill="${th.ac}"`)+T(W/2-22,34,'◀ '+w[2],`text-anchor="end" font-size="12" font-weight="600" fill="${th.mu}"`)+T(W/2+22,34,w[3]+' ▶',`text-anchor="start" font-size="12" font-weight="600" fill="${th.mu}"`);
  ['E','V','Y'].forEach((ty,ri)=>{const ar=WD[a][ty],L=sm(ar);let c0=0;ar.forEach((wd,k)=>{const x0=c0/L*W,cw=wd/L*W;c0+=wd;const id=ty+a+nn(k),rs=HM.res[id],y=top+ri*rh,tt=rs?'#fff':th.mu,st=rs?' stroke="rgba(0,0,0,.45)" stroke-width="2" paint-order="stroke"':'';
-  const fo=rs&&rs.tags.some(t=>HM.ocr.has(t[0]));s+=`<g class="hmc ${rs?'':'no'} ${fo?'ocr':''} ${HM.sel==id?'sel':''}" data-id="${id}"><rect x="${x0}" y="${y}" width="${cw}" height="${rh}" fill="${rs?color(val(rs)/hi):th.bd}" stroke="${th.card}" stroke-width="1.5"/>`+
-   T(x0+cw/2,y+16,label(ty,a,k),`text-anchor="middle" font-size="10.5" font-weight="600" fill="${tt}"${st}`)+T(x0+cw/2,y+34,rs?fmt(rs):'–',`text-anchor="middle" font-size="13" font-weight="800" fill="${tt}"${st}`)+
+  const fo=rs&&rs.tags.some(t=>HM.ocr.has(t[0])),ba=HM.an.coolers.has(id);s+=`<g class="hmc ${rs?'':'no'} ${fo?'ocr':''} ${HM.sel==id?'sel':''}" data-id="${id}"><rect x="${x0}" y="${y}" width="${cw}" height="${rh}" fill="${rs?color(val(rs)/hi):th.bd}" stroke="${th.card}" stroke-width="1.5"/>`+
+   T(x0+cw/2,y+16,label(ty,a,k),`text-anchor="middle" font-size="10.5" font-weight="600" fill="${tt}"${st}`)+T(x0+cw/2,y+34,rs?fmt(rs):'–',`text-anchor="middle" font-size="13" font-weight="800" fill="${tt}"${st}`)+(ba?T(x0+cw-8,y+12,'⚠',`text-anchor="middle" font-size="11" font-weight="800" fill="#ffe066" stroke="#7a1f1f" stroke-width="2" paint-order="stroke"`):'')+
    `<title>${label(ty,a,k)}${rs?` · ΔT ${rs.dT.toFixed(2)} °C · ${rs.q.toFixed(1)} kW/m²${fo?' · dari OCR (belum diverifikasi)':''}`:' · belum ada data'}</title></g>`})});
  return{s,W,H,wide}}
 /* ---------- grafik ---------- */
@@ -1115,10 +1117,52 @@ function barSorted(th,hi){const W=560,H=240,l=44,r=14,t=34,b=34,rs=Object.values
  s+=T(W/2,H-6,'peringkat cooler ('+rs.length+')',`text-anchor="middle" font-size="10" fill="${th.mu}"`);return{s,W,H}}
 const wrap=(o,cls,wide)=>`<div class="card ${wide?'wide':''}"><svg viewBox="0 0 ${o.W} ${o.H}" class="hms ${wide?'w':'n'} ${cls||''}" xmlns="http://www.w3.org/2000/svg">${o.s}</svg></div>`;
 function ymaxOf(){const vs=Object.values(HM.res).map(val);return vs.length?nice(Math.max(...vs)*1.08):1}
+/* ---------- tampilan per pipa + anomali ---------- */
+const pickq=v=>{const x=v[HM.metric];return x!=null?x:(v.last!=null?v.last:v.mean)};
+const med=a=>{const q=[...a].sort((x,y)=>x-y),n=q.length;return n?(n%2?q[n>>1]:(q[n/2-1]+q[n/2])/2):null};
+const thrOf=m=>Math.max(0.8,0.35*m);
+function pipeVals(){const o={};for(const t in HM.vals){const c=cid(t);if(!c)continue;const x=pickq(HM.vals[t]);if(x!=null&&isFinite(x))o[t]={x,id:c.ty+c.zn+nn(c.i),ty:c.ty,zn:c.zn,i:c.i,suf:t.slice(-1),num:parseInt(t.slice(2))}}return o}
+function findAnom(){const an={pipes:new Map(),swaps:[],coolers:new Set(),cool:new Map()},V=pipeVals(),byC={};
+ for(const t in V)(byC[V[t].id]=byC[V[t].id]||[]).push(t);
+ const nbr=t=>{const v=V[t],x=[];for(let d=-2;d<=2;d++){if(!d)continue;const id=v.ty+v.zn+nn(v.i+d);(byC[id]||[]).forEach(p=>{if(V[p].suf===v.suf)x.push(V[p].x)})}return med(x)};
+ const refOther=(t,val)=>{const v=V[t],o=(byC[v.id]||[]).filter(p=>p!==t&&V[p].suf===v.suf).map(p=>V[p].x);return o.length?med(o):nbr(t)};
+ const flag=(t,why)=>{if(!an.pipes.has(t))an.pipes.set(t,why);const id=V[t].id;an.coolers.add(id);(an.cool.get(id)||an.cool.set(id,[]).get(id)).push(t+': '+why)};
+ for(const t in V){if(V[t].x<=0.05)flag(t,'ΔT nol/negatif');else if(V[t].x>9)flag(t,`ΔT sangat tinggi (${V[t].x.toFixed(1)} °C)`)}
+ for(const id in byC){const ps=byC[id];if(ps.length<2)continue;const xs=ps.map(p=>V[p].x),m=med(xs);if(Math.max(...xs)-Math.min(...xs)<=thrOf(m))continue;
+  if(ps.length>=3){const p=ps.slice().sort((a,b)=>Math.abs(V[b].x-m)-Math.abs(V[a].x-m))[0];flag(p,`menyimpang dari pipa lain di cooler ini (${V[p].x.toFixed(2)} vs median ${m.toFixed(2)} °C)`)}
+  else{const r=nbr(ps[0]);if(r==null){ps.forEach(p=>flag(p,`selisih besar antar sirkuit cooler ini (${xs.map(x=>x.toFixed(2)).join(' vs ')} °C)`))}
+   else{const p=ps.slice().sort((a,b)=>Math.abs(V[b].x-r)-Math.abs(V[a].x-r))[0];flag(p,`menyimpang dari sirkuit lain dan cooler tetangga (${V[p].x.toFixed(2)} vs sekitar ${r.toFixed(2)} °C)`)}}}
+ // dugaan nomor pipa tertukar: tukar nilai dua pipa berdekatan -> kecocokan dengan cooler masing-masing membaik
+ const dev=(t,x)=>{const r=refOther(t);return r==null?0:Math.abs(x-r)},used=new Set();
+ [...an.pipes.keys()].forEach(p=>{if(!V[p]||used.has(p))return;let best=null;
+  for(const q in V){if(q===p||used.has(q)||V[q].id===V[p].id||V[q].zn!==V[p].zn||V[q].suf!==V[p].suf||Math.abs(V[q].num-V[p].num)>8)continue;
+   const now=dev(p,V[p].x)+dev(q,V[q].x);if(now<thrOf(V[p].x)*0.9)continue;
+   const sw=dev(p,V[q].x)+dev(q,V[p].x);if(sw<0.4*now&&(!best||sw/now<best.sw/best.now))best={q,now,sw}}
+  if(best){used.add(p);used.add(best.q);an.swaps.push({a:p,b:best.q,now:best.now,sw:best.sw});[p,best.q].forEach(t=>an.coolers.add(V[t].id))}});
+ return an}
+const hiPipe=()=>{const vs=Object.keys(HM.vals).filter(t=>cid(t)).map(t=>pickq(HM.vals[t])).filter(x=>x!=null&&isFinite(x)),mx=+$('hmmax').value;return mx>0?mx:(vs.length?Math.max(...vs):1)||1};
+function pipeWall(a,th,hi){const w=WALLS.find(x=>x[0]==a),wide=a=='C'||a=='D',W=wide?1000:560,top=44,RH={E:56,V:76,Y:56},H=top+RH.E+RH.V+RH.Y+6,pc=pipesOf(),swp=new Set();HM.an.swaps.forEach(x=>{swp.add(x.a);swp.add(x.b)});
+ let s=T(W/2,16,'('+w[1]+') — ΔT per pipa',`text-anchor="middle" font-size="14" font-weight="700" fill="${th.ac}"`)+T(W/2-22,34,'◀ '+w[2],`text-anchor="end" font-size="12" font-weight="600" fill="${th.mu}"`)+T(W/2+22,34,w[3]+' ▶',`text-anchor="start" font-size="12" font-weight="600" fill="${th.mu}"`);
+ let y0=top;['E','V','Y'].forEach(ty=>{const ar=WD[a][ty],L=sm(ar),h=RH[ty];let c0=0;
+  ar.forEach((wd,k)=>{const x0=c0/L*W,cw=wd/L*W;c0+=wd;const id=ty+a+nn(k),ps=(pc[id]||[]).filter(c=>c.slice(-1)=='B'),ph=(h-14)/Math.max(ps.length,1),fo=ps.some(c=>HM.ocr.has(c)),bad=HM.an.coolers.has(id);
+   s+=`<g class="hmc ${fo?'ocr':''} ${HM.sel==id?'sel':''}" data-id="${id}"><rect x="${x0}" y="${y0}" width="${cw}" height="14" fill="${th.bd}" stroke="${th.card}" stroke-width="1.5"/>`+T(x0+cw/2,y0+11,label(ty,a,k)+(bad?' ⚠':''),`text-anchor="middle" font-size="9.5" font-weight="700" fill="${bad?'#e03131':th.mu}"`);
+   ps.forEach((c,j)=>{const v=HM.vals[c],x=v?pickq(v):null,py=y0+14+j*ph,an=HM.an.pipes.get(c),sw=swp.has(c),num=c.slice(2),has=x!=null&&isFinite(x),txt=(cw>=75?x&&x.toFixed(2):has&&x.toFixed(1));
+    s+=`<rect x="${x0}" y="${py}" width="${cw}" height="${ph}" fill="${has?color(x/hi):th.bd}" stroke="${an||sw?(sw?'#be4bdb':'#ff1744'):th.card}" stroke-width="${an||sw?2.6:1}" ${sw?'stroke-dasharray="4 2"':''}><title>${c}${has?` · ΔT ${x.toFixed(2)} °C`:' · belum ada data'} · cooler ${label(ty,a,k)}${an?' · ⚠ '+an:''}${sw?' · kemungkinan tertukar dengan '+swapMate(c):''}</title></rect>`+
+     T(x0+cw/2,py+ph/2+4,`${num.replace(/^0+(?=\d)/,'')} ${has?txt:'–'}`,`text-anchor="middle" font-size="${cw<60?9.5:11}" font-weight="700" fill="${has?'#fff':th.mu}"${has?' stroke="rgba(0,0,0,.45)" stroke-width="2" paint-order="stroke"':''}`)});
+   s+='</g>'});y0+=h});
+ return{s,W,H,wide}}
+const swapMate=c=>{const x=HM.an.swaps.find(z=>z.a===c||z.b===c);return x?(x.a===c?x.b:x.a):''};
+function anomHtml(){const an=HM.an,swp=an.swaps,single=[...an.pipes.entries()].filter(([t])=>!swp.some(x=>x.a===t||x.b===t)),V=pipeVals();
+ if(!Object.keys(HM.vals).length)return'<span class="mu">Muat data ΔT dulu.</span>';
+ const li=t=>`<div class="toprow" data-id="${V[t]?V[t].id:''}"><span><b>${t}</b> <span class="mu">(${V[t]?label(V[t].ty,V[t].zn,V[t].i):'?'})</span></span><span>${V[t]?V[t].x.toFixed(2):'–'} °C</span></div>`;
+ let h='';
+ h+=swp.length?`<h4>Kemungkinan nomor pipa tertukar (${swp.length})</h4>`+swp.map(x=>`<div class="toprow" data-id="${V[x.a].id}"><span>🔀 <b>${x.a}</b> (${V[x.a].x.toFixed(2)} °C, cooler ${label(V[x.a].ty,V[x.a].zn,V[x.a].i)}) ↔ <b>${x.b}</b> (${V[x.b].x.toFixed(2)} °C, cooler ${label(V[x.b].ty,V[x.b].zn,V[x.b].i)})</span><span class="mu">selisih ${x.now.toFixed(1)} → ${x.sw.toFixed(1)} °C bila ditukar</span></div>`).join(''):'<div class="mu">Tidak ada dugaan pipa tertukar.</div>';
+ h+=single.length?`<h4>Pipa menyimpang / nilai ekstrem (${single.length})</h4>`+single.map(([t,why])=>`${li(t)}<div class="mu" style="font-size:12px;margin:-2px 0 4px 8px">${why}</div>`).join(''):'<div class="mu">Tidak ada pipa menyimpang.</div>';
+ return h+'<div class="mu" style="font-size:12px;margin-top:6px">Cara kerja: pipa dalam satu cooler seharusnya mirip. Pipa yang jauh dari saudaranya/cooler tetangga ditandai ⚠; bila menukar nilainya dengan pipa bernomor dekat membuat keduanya cocok dengan cooler masing-masing, diduga nomornya tertukar. Ini dugaan — cek di Grafana/lapangan.</div>'}
 /* ---------- render ---------- */
-function render(){compute();const hi=hiOf();
- $('hml1').textContent=(Object.keys(HM.res).length||+$('hmmax').value>0?hi.toFixed(1):'–');$('hmlu').textContent=UN();
- $('hmmap').innerHTML=WALLS.map(w=>{const o=mapWall(w[0],THs,hi);return wrap(o,'',o.wide)}).join('');
+function render(){compute();const pv=HM.view=='pipe';HM.an=findAnom();const hi=pv?hiPipe():hiOf();
+ $('hml1').textContent=(Object.keys(HM.res).length||+$('hmmax').value>0?hi.toFixed(1):'–');$('hmlu').textContent=pv?'°C (ΔT per pipa)':UN();
+ $('hmmap').innerHTML=WALLS.map(w=>{const o=(pv?pipeWall:mapWall)(w[0],THs,hi);return wrap(o,'',o.wide)}).join('');$('hmanb').innerHTML=anomHtml();$('hmans').textContent=Object.keys(HM.vals).length?`· ${HM.an.swaps.length} dugaan tertukar · ${HM.an.pipes.size} pipa menyimpang`:'';
  const ym=ymaxOf();
  $('hmch').innerHTML=WALLS.map(w=>{const o=lineChart(w[0],THs,ym);return wrap(o,'',o.wide)}).join('')+wrap(barAvg(THs,ym),'')+wrap(barSorted(THs,hi),'');
  const n=Object.keys(HM.res).length,nt=Object.keys(HM.vals).length;
@@ -1136,7 +1180,7 @@ function audit(){const n=nC(),li=a=>a.length?a.join(', '):'–';let h='';
   const cnt=Object.values(HM.res).filter(r=>r.tags.length<n[r.ty]);
   h+=`<div class="lst"><b>Cooler dengan data belum lengkap (tag kurang dari ${n.E}/${n.V}/${n.Y} sirkuit, ${cnt.length}):</b> ${cnt.length?cnt.map(r=>`${label(r.ty,r.zn,r.i)} (${r.tags.length}/${n[r.ty]})`).join(', '):'tidak ada'}</div>`}
  const dd=diffOld();
- h+=`<h4>Peta pipe Excel vs peta pipe lama di aplikasi (tab Peta Cooler)</h4><div class="lst"><b>${dd.length}</b> dari ${Object.keys(PCM).length-24} pipa E/V/Y dipetakan ke cooler berbeda. Peta Heat Flux memakai peta Excel. ${dd.slice(0,60).map(x=>`${x[0]}: Excel ${x[1]}, lama ${x[2]||'–'}`).join(' · ')}${dd.length>60?' …':''}</div>`;
+ h+=`<h4>Catatan: peta pipe lama vs Excel (sudah dikoreksi)</h4><div class="lst">Peta lama di aplikasi dulu menempatkan <b>${dd.length}</b> pipa di cooler yang berbeda dari Excel. <b>Semua tab kini memakai peta Excel</b>, jadi ini hanya catatan perubahan. <details><summary>lihat daftar</summary>${dd.map(x=>`${x[0]}: Excel ${x[1]}, lama ${x[2]||'–'}`).join(' · ')}</details></div>`;
  if(PCMFIX.length)h+=`<h4>Label yang dikoreksi di file Excel</h4><div class="lst">${PCMFIX.map(x=>x[0]+' → '+x[1]).join(' · ')}</div>`;
  $('hmaub').innerHTML=h;$('hmaus').textContent=Object.keys(HM.vals).length?`· ${HM.un.length} tak dikenali · ${HM.mis.length} tak sesuai tipe panel`:`· peta Excel: ${Object.keys(PCM).length} pipa`}
 /* ---------- detail (jendela popup) ---------- */
@@ -1146,21 +1190,22 @@ function pipesOf(){if(PM)return PM;PM={};for(const c in PCM){const k=cid(c);if(!
 function closePop(){$('hmpop').hidden=true}
 function detail(id){HM.sel=id;const r=HM.res[id],ty=id[0],a=id[1],i=+id.slice(2)-1,lab=label(ty,a,i),loc=hfLoc(ty,a,i,[],lab),pipes=pipesOf()[id]||[];
  const rows=pipes.map(c=>{const e=PCM[c],lb=e[1],l=lb?lb.split(' ')[0]:null,im=l&&LT[l]?IM[LT[l].i]:null,A=c.slice(-1)=='A',v=HM.vals[c],x=v?pick(v):null;
-  return `<tr class="${x!=null?'hv':''}"><td><b>${c}</b></td><td class="${A?'pin':'pout'}">${A?'INLET':'OUTLET'}</td><td>${lb?lb+(e[2]?' <span class="mu">(diperkirakan)</span>':'')+(im?`<br><span class="mu">Lantai ${im.t} (${im.l}) · ${im.s}</span>`:''):'–'}</td><td>${x!=null?x.toFixed(2)+' °C':'–'}</td></tr>`}).join('');
+  return `<tr class="${x!=null?'hv':''}"><td><b>${c}</b></td><td class="${A?'pin':'pout'}">${A?'INLET':'OUTLET'}</td><td>${lb?lb+(e[2]?' <span class="mu">(diperkirakan)</span>':'')+(im?`<br><span class="mu">Lantai ${im.t} (${im.l}) · ${im.s}</span>`:''):'–'}</td><td>${x!=null?x.toFixed(2)+' °C':'–'}${HM.an.pipes.has(c)?` <span class="w" title="${HM.an.pipes.get(c)}">⚠</span>`:''}</td></tr>`}).join('');
+ const anl=(HM.an.cool.get(id)||[]).concat(HM.an.swaps.filter(x=>pipes.includes(x.a)||pipes.includes(x.b)).map(x=>`${x.a} ↔ ${x.b}: kemungkinan nomor tertukar`));
  const calc=r?`<h4 style="margin-top:12px">Perhitungan</h4><table><tr><td>ΔT dipakai (${HM.metric=='last'?'terakhir':HM.metric=='mean'?'rata-rata':'maks'}, ${r.tags.length} tag)</td><td>${r.dT.toFixed(2)} °C</td></tr><tr><td>Debit (${nC()[ty]} sirkuit × ${FQ()} m³/h)</td><td>${r.V.toFixed(1)} m³/h</td></tr><tr><td>Beban panas Q</td><td>${r.Q.toFixed(1)} kW</td></tr><tr><td>Luas kontak</td><td>${r.A.toFixed(3)} m²</td></tr><tr><td><b>Heat flux</b></td><td><b>${r.q.toFixed(1)} kW/m²</b></td></tr></table><button class="go3" type="button" id="hmopen">Buka di simulasi 3D →</button>`:`<div class="mu" style="margin-top:10px">Belum ada data ΔT untuk cooler ini.</div>`;
  $('hmpb').innerHTML=`<button type="button" class="hmx" id="hmxx" aria-label="Tutup">✕</button><div style="font-size:19px;font-weight:800">${lab}</div><div class="mu">Dinding ${WN[a].n} · cooler ${RW[RK.indexOf(ty)]} no. ${i+1} dari ${WD[a][ty].length}</div>
- <div class="hmd-g"><div><h4>Lokasi untuk dicek di lapangan</h4>${loc.text}${loc.top}</div><div><h4>Pipe yang masuk cooler ini (${pipes.length})</h4><table class="pt"><tr><th>Pipe</th><th>Arah</th><th>Sink LT</th><th>ΔT</th></tr>${rows||'<tr><td colspan="4">Tidak ada pipe terpetakan.</td></tr>'}</table><div class="mu" style="font-size:12px;margin-top:4px">INLET (A) = air masuk cooler, OUTLET (B) = air keluar. Baris berlatar warna = pipe yang ada datanya.</div>${calc}</div></div>`;
+ <div class="hmd-g"><div><h4>Lokasi untuk dicek di lapangan</h4>${loc.text}${loc.top}</div><div><h4>Pipe yang masuk cooler ini (${pipes.length})</h4><table class="pt"><tr><th>Pipe</th><th>Arah</th><th>Sink LT</th><th>ΔT</th></tr>${rows||'<tr><td colspan="4">Tidak ada pipe terpetakan.</td></tr>'}</table>${anl.length?`<div class="hm-note" style="margin:6px 0"><b>⚠ Catatan anomali</b><br>${anl.join('<br>')}</div>`:''}<div class="mu" style="font-size:12px;margin-top:4px">INLET (A) = air masuk cooler, OUTLET (B) = air keluar. Baris berlatar warna = pipe yang ada datanya.</div>${calc}</div></div>`;
  $('hmpop').hidden=false;$('hmxx').onclick=closePop;const b=$('hmopen');if(b)b.onclick=()=>{closePop();hfOpen(ty,a,i,r.dT,FQ())};
  document.querySelectorAll('#hmmap .hmc').forEach(g=>g.classList.toggle('sel',g.dataset.id==id))}
 $('hmpop').addEventListener('click',e=>{if(e.target===$('hmpop'))closePop()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
 /* ---------- ekspor ---------- */
-function exportSvg(withCharts){const W=1600,hi=hiOf(),ym=ymaxOf(),th=THx;let y=80,body='';
+function exportSvg(withCharts){const W=1600,hi=HM.view=='pipe'?hiPipe():hiOf(),ym=ymaxOf(),th=THx;let y=80,body='';
  const put=(o,x,w,yy)=>{const h=w*o.H/o.W;body+=`<svg x="${x}" y="${yy}" width="${w}" height="${h}" viewBox="0 0 ${o.W} ${o.H}">${o.s}</svg>`;return h};
- const title=`FURNACE HEAT FLUX — ${HM.show=='q'?'Heat flux (kW/m²)':'ΔT air (°C)'} · nilai ${HM.metric=='last'?'terakhir':HM.metric=='mean'?'rata-rata':'maksimum'} · ${new Date().toLocaleString('id-ID')}`;
+ const title=`FURNACE HEAT FLUX — ${HM.view=='pipe'?'ΔT air per pipa (°C)':HM.show=='q'?'Heat flux (kW/m²)':'ΔT air (°C)'} · nilai ${HM.metric=='last'?'terakhir':HM.metric=='mean'?'rata-rata':'maksimum'} · ${new Date().toLocaleString('id-ID')}`;
  body+=T(20,34,title,`font-size="22" font-weight="700" fill="${th.tx}"`)+`<defs><linearGradient id="lg"><stop offset="0" stop-color="hsl(130,75%,42%)"/><stop offset=".33" stop-color="hsl(65,80%,45%)"/><stop offset=".66" stop-color="hsl(30,85%,48%)"/><stop offset="1" stop-color="hsl(0,80%,45%)"/></linearGradient></defs>`+
-  T(20,62,'0',`font-size="13" fill="${th.mu}"`)+`<rect x="40" y="50" width="420" height="12" rx="6" fill="url(#lg)"/>`+T(470,62,hi.toFixed(1)+' '+UN(),`font-size="13" fill="${th.mu}"`);
- y+=Math.max(put(mapWall('A',th,hi),10,780,y),put(mapWall('B',th,hi),810,780,y))+8;
- y+=put(mapWall('C',th,hi),10,1580,y)+8;y+=put(mapWall('D',th,hi),10,1580,y)+8;
+  T(20,62,'0',`font-size="13" fill="${th.mu}"`)+`<rect x="40" y="50" width="420" height="12" rx="6" fill="url(#lg)"/>`+T(470,62,hi.toFixed(1)+' '+(HM.view=='pipe'?'°C':UN()),`font-size="13" fill="${th.mu}"`);
+ const mw=HM.view=='pipe'?pipeWall:mapWall;y+=Math.max(put(mw('A',th,hi),10,780,y),put(mw('B',th,hi),810,780,y))+8;
+ y+=put(mw('C',th,hi),10,1580,y)+8;y+=put(mw('D',th,hi),10,1580,y)+8;
  if(withCharts){y+=14;body+=T(20,y+8,'Grafik',`font-size="18" font-weight="700" fill="${th.tx}"`);y+=22;
   y+=Math.max(put(lineChart('A',th,ym),10,780,y),put(lineChart('B',th,ym),810,780,y))+8;
   y+=put(lineChart('C',th,ym),10,1580,y)+8;y+=put(lineChart('D',th,ym),10,1580,y)+8;
@@ -1293,10 +1338,10 @@ $('hmdemo').onclick=()=>{exitHist();let seed=7;const rnd=()=>(seed=(seed*16807)%
  for(const tag in PCM){if(tag.slice(-1)!='B')continue;const c=cid(tag);if(!c)continue;if(!c)continue;const id=c.ty+c.zn+nn(c.i);let m=base[c.ty]*(.75+rnd()*.7);if(hot.has(id))m*=1.6;const l=m*(.95+rnd()*.1);lines.push(`${tag}, ${l.toFixed(2)}, ${m.toFixed(2)}`)}
  $('hmta').value=lines.join('\n');load()};
 const seg=(id,key,fn)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset[key]);render()});
-seg('hmm','m',v=>HM.metric=v);seg('hms','s',v=>HM.show=v);seg('hmc','c',v=>HM.code=v);
+seg('hmv','v',v=>HM.view=v);seg('hmm','m',v=>HM.metric=v);seg('hms','s',v=>HM.show=v);seg('hmc','c',v=>HM.code=v);
 ['hmq','hmne','hmnv','hmny','hmmax'].forEach(i=>$(i).addEventListener('input',render));
 const clk=e=>{const g=e.target.closest('[data-id]');if(g)detail(g.dataset.id)};
-$('hmmap').addEventListener('click',clk);$('hmtop').addEventListener('click',clk);
+$('hmmap').addEventListener('click',clk);$('hmtop').addEventListener('click',clk);$('hmanb').addEventListener('click',clk);
 /* tempel / seret gambar -> OCR */
 const onImg=e=>{const d=e.clipboardData||e.dataTransfer,fs=d&&d.files?[...d.files].filter(f=>/^image\//.test(f.type)):[];if(fs.length){e.preventDefault();ocrImages(fs)}};
 $('hm').addEventListener('paste',onImg);$('hm').addEventListener('drop',onImg);$('hm').addEventListener('dragover',e=>e.preventDefault());
@@ -1426,7 +1471,7 @@ $('htpdf').onclick=()=>tguard(async()=>{const c=await toCanvas(trendExport),b=aw
 $('hmsrc').onchange=e=>{if(e.target.value==='work')exitHist();else pickSnap(HH.snaps[+e.target.value],true)};
 window.htShow=()=>{buildPicker();renderTrend()};
 
-window.hmShow=()=>render();
+window.__hmExp=()=>exportSvg($('hmgr').checked).svg;window.hmShow=()=>render();
 render();
 })();
 
