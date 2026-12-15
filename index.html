@@ -213,7 +213,7 @@ html[data-skin=putih]:not(#_){--bg:#ffffff;--card:#ffffff;--tx:#111111;--mu:#666
 </div>
 <div class="card hm-opt">
  <div class="hm-r"><span>Tampilan peta</span><div class="seg" id="hmv"><button type="button" data-v="cooler" class="on">Per cooler</button><button type="button" data-v="pipe">Per pipa (ΔT)</button></div></div>
- <div class="hm-r"><span>Nilai ΔT yang dipakai</span><div class="seg" id="hmm"><button type="button" data-m="last" class="on">Terakhir</button><button type="button" data-m="mean">Rata-rata</button><button type="button" data-m="max">Maks</button></div></div>
+ <div class="hm-r"><span>Nilai ΔT yang dipakai</span><div class="seg" id="hmm"><button type="button" data-m="last" class="on">Terakhir</button><button type="button" data-m="mean">Rata-rata</button><button type="button" data-m="max">Maks</button><button type="button" data-m="minp" title="Min (above zero): nilai terendah yang lebih dari nol">Min &gt; 0</button></div></div>
  <div class="hm-r"><span>Tampilkan</span><div class="seg" id="hms"><button type="button" data-s="q" class="on">Heat flux</button><button type="button" data-s="dt">ΔT</button></div></div>
  <div class="hm-r"><span>Kode cooler V</span><div class="seg" id="hmc"><button type="button" data-c="I" class="on">I (seperti DCS)</button><button type="button" data-c="V">V</button></div></div>
  <div class="hm-r"><span>Sumber data peta</span><select id="hmsrc" class="hmsel"><option value="work">Data kerja (yang sedang diisi)</option></select></div>
@@ -247,7 +247,7 @@ html[data-skin=putih]:not(#_){--bg:#ffffff;--card:#ffffff;--tx:#111111;--mu:#666
  <div class="hm-r"><span>2 · Rentang tanggal</span><span class="htrng"><input type="date" id="htfrom" class="htdt"><input type="date" id="hto" class="htdt"></span></div>
  <div class="hm-b" style="margin:0 0 8px"><button type="button" class="chip btn" id="htall">Semua</button><button type="button" class="chip btn" id="htd30">30 hari terakhir</button><button type="button" class="chip btn" id="htd7">7 hari terakhir</button></div>
  <div class="hm-r"><span>Tampilkan</span><div class="seg" id="htq"><button type="button" data-q="q" class="on">Heat flux</button><button type="button" data-q="dt">ΔT</button></div></div>
- <div class="hm-r"><span>Nilai ΔT per hari</span><div class="seg" id="htv"><button type="button" data-v="last" class="on">Terakhir</button><button type="button" data-v="mean">Rata-rata</button><button type="button" data-v="max">Maks</button></div></div>
+ <div class="hm-r"><span>Nilai ΔT per hari</span><div class="seg" id="htv"><button type="button" data-v="last" class="on">Terakhir</button><button type="button" data-v="mean">Rata-rata</button><button type="button" data-v="max">Maks</button><button type="button" data-v="minp" title="Min (above zero)">Min &gt; 0</button></div></div>
  <div class="hm-r"><span>3 · Seri grafik</span><div class="seg" id="htm"><button type="button" data-m="type" class="on">Rata-rata per tipe</button><button type="button" data-m="pick">Pilih cooler</button></div></div>
  <label class="hm-ck" id="htwall"><input type="checkbox" id="htby"> pisahkan per dinding (12 garis)</label>
  <label class="hm-ck" style="margin-top:4px"><input type="checkbox" id="htset" checked> pakai debit &amp; sirkuit tersimpan di tiap file</label>
@@ -1046,7 +1046,7 @@ function cid(code){const e=PCM[code];if(!e)return null;const m=e[0].match(/^([EV
 const label=(ty,a,i)=>(ty=='V'&&HM.code=='I'?'I':ty)+a+nn(i);
 /* ---------- parser ---------- */
 const TAGG=/(?<![A-Za-z0-9])L[A-D]\d{1,3}[AB](?![A-Za-z0-9])/ig,TAG1=/(?<![A-Za-z0-9])L[A-D]\d{1,3}[AB](?![A-Za-z0-9])/i;
-function stats(a){a=a.filter(x=>isFinite(x));if(!a.length)return null;return{last:a[a.length-1],mean:a.reduce((s,x)=>s+x,0)/a.length,min:Math.min(...a),max:Math.max(...a)}}
+function stats(a){a=a.filter(x=>isFinite(x));if(!a.length)return null;return{last:a[a.length-1],mean:a.reduce((s,x)=>s+x,0)/a.length,min:Math.min(...a),max:Math.max(...a),minp:(q=>q.length?Math.min(...q):null)(a.filter(x=>x>0))}}
 const num=s=>{const m=String(s).replace(',','.').match(/-?\d+(?:\.\d+)?/);return m?parseFloat(m[0]):null};
 function parse(text){const out={},exp={},set={},lines=text.split(/\r?\n/);let period=null;
  const wi=lines.findIndex(l=>(l.match(TAGG)||[]).length>=3);
@@ -1061,18 +1061,20 @@ function parse(text){const out={},exp={},set={},lines=text.split(/\r?\n/);let pe
   const hm=ln.match(/^\s*[#*\->]*\s*(?:DELTA\s*T\s*[-–]\s*)?([EIVY])\s+COOLER/i);
   if(hm&&!TAG1.test(ln)){cur=hm[1].toUpperCase()=='I'?'V':hm[1].toUpperCase();continue}
   if(!TAG1.test(ln)&&/\b(last|mean|avg|average|min|max|terakhir|rata)\b/i.test(ln)){
-   cols=ln.split(/[,\t;]+|\s{2,}/).map(s=>s.trim().toLowerCase().replace(/[*"]/g,'')).filter(s=>/^(last|terakhir|mean|avg|average|rata|min|max)/.test(s)).map(t=>/^(last|terakhir)/.test(t)?'last':/^(mean|avg|average|rata)/.test(t)?'mean':t.startsWith('min')?'min':'max');continue}
+   cols=ln.split(/[,\t;]+|\s{2,}/).map(s=>s.trim().toLowerCase().replace(/[*"]/g,'')).filter(s=>/^(last|terakhir|mean|avg|average|rata|min|max)/.test(s)).map(t=>/^(last|terakhir)/.test(t)?'last':/^(mean|avg|average|rata)/.test(t)?'mean':/above|>\s*0|non-?zero|minpos|minp/.test(t)?'minp':t.startsWith('min')?'min':'max');continue}
   const m=ln.match(TAG1);if(!m)continue;
   let rest=ln.slice(m.index+m[0].length),vals;
   if(/[,;\t]/.test(rest)){let f=rest.split(/[,;\t]/);if(/^\s*$/.test(f[0]))f=f.slice(1);vals=f.map(num)}
   else vals=(rest.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);
   if(!vals.some(v=>v!=null))continue;
-  const c=cols&&cols.length?cols:(vals.length==3?['last','min','max']:['last','mean','min','max']),v={};vals.forEach((n,i)=>{if(n!=null&&c[i])v[c[i]]=n});
+  const c=cols&&cols.length?cols:(vals.length==3?['last','min','max']:['last','mean','min','max','minp']),v={};vals.forEach((n,i)=>{if(n!=null&&c[i])v[c[i]]=n});
   if(vals.length==1){v.last=v.mean=v.min=v.max=vals[0]}
   const t=norm(m[0]);out[t]=v;if(cur)exp[t]=cur}
  return{vals:out,exp,set,period}}
 /* ---------- hitung ---------- */
-function pick(v){const m=HM.metric;let x=v[m];if(x==null){x=v.last!=null?v.last:v.mean;if(x!=null)HM.fb++}return x}
+const statOf=(v,m)=>{let x=v[m];if(x==null&&m==='minp'&&v.min>0)x=v.min;return x};
+const metName=m=>({last:'terakhir',mean:'rata-rata',max:'maksimum',minp:'min di atas nol'}[m]||m);
+function pick(v){const m=HM.metric;let x=statOf(v,m);if(x==null){x=v.last!=null?v.last:v.mean;if(x!=null)HM.fb++}return x}
 const nC=()=>({E:+$('hmne').value||2,V:+$('hmnv').value||3,Y:+$('hmny').value||2}),FQ=()=>+$('hmq').value||5.2;
 function compute(){const n=nC(),fq=FQ();HM.res={};HM.un=[];HM.sq=[];HM.fb=0;HM.mis=[];
  for(const tag in HM.vals){const c=cid(tag);if(!c){(PCM[tag]?HM.sq:HM.un).push(tag);continue}
@@ -1118,7 +1120,7 @@ function barSorted(th,hi){const W=560,H=240,l=44,r=14,t=34,b=34,rs=Object.values
 const wrap=(o,cls,wide)=>`<div class="card ${wide?'wide':''}"><svg viewBox="0 0 ${o.W} ${o.H}" class="hms ${wide?'w':'n'} ${cls||''}" xmlns="http://www.w3.org/2000/svg">${o.s}</svg></div>`;
 function ymaxOf(){const vs=Object.values(HM.res).map(val);return vs.length?nice(Math.max(...vs)*1.08):1}
 /* ---------- tampilan per pipa + anomali ---------- */
-const pickq=v=>{const x=v[HM.metric];return x!=null?x:(v.last!=null?v.last:v.mean)};
+const pickq=v=>{const x=statOf(v,HM.metric);return x!=null?x:(v.last!=null?v.last:v.mean)};
 const med=a=>{const q=[...a].sort((x,y)=>x-y),n=q.length;return n?(n%2?q[n>>1]:(q[n/2-1]+q[n/2])/2):null};
 const thrOf=m=>Math.max(0.8,0.35*m);
 function pipeVals(){const o={};for(const t in HM.vals){const c=cid(t);if(!c)continue;const x=pickq(HM.vals[t]);if(x!=null&&isFinite(x))o[t]={x,id:c.ty+c.zn+nn(c.i),ty:c.ty,zn:c.zn,i:c.i,suf:t.slice(-1),num:parseInt(t.slice(2))}}return o}
@@ -1166,7 +1168,7 @@ function render(){compute();const pv=HM.view=='pipe';HM.an=findAnom();const hi=p
  const ym=ymaxOf();
  $('hmch').innerHTML=WALLS.map(w=>{const o=lineChart(w[0],THs,ym);return wrap(o,'',o.wide)}).join('')+wrap(barAvg(THs,ym),'')+wrap(barSorted(THs,hi),'');
  const n=Object.keys(HM.res).length,nt=Object.keys(HM.vals).length;
- $('hmst').innerHTML=nt?`<b>${nt}</b> tag terbaca · <b>${n}</b>/156 cooler terisi`+(HM.un.length?` · <span class="w">${HM.un.length} tag tidak dikenali</span>`:'')+(HM.sq.length?` · <span class="w">${HM.sq.length} tag di blok lubang (tidak dipetakan)</span>`:'')+(HM.mis.length?` · <span class="w">${HM.mis.length} tag tidak sesuai tipe panel</span>`:'')+(HM.fb?` · <span class="w">${HM.fb} tag tanpa nilai “${HM.metric}”, dipakai nilai terakhir</span>`:''):'Belum ada data. Tekan “Isi contoh” untuk melihat tampilannya.';
+ $('hmst').innerHTML=nt?`<b>${nt}</b> tag terbaca · <b>${n}</b>/156 cooler terisi`+(HM.un.length?` · <span class="w">${HM.un.length} tag tidak dikenali</span>`:'')+(HM.sq.length?` · <span class="w">${HM.sq.length} tag di blok lubang (tidak dipetakan)</span>`:'')+(HM.mis.length?` · <span class="w">${HM.mis.length} tag tidak sesuai tipe panel</span>`:'')+(HM.fb?` · <span class="w">${HM.fb} tag tanpa nilai “${metName(HM.metric)}”, dipakai nilai terakhir</span>`:''):'Belum ada data. Tekan “Isi contoh” untuk melihat tampilannya.';
  const top=Object.values(HM.res).sort((a,b)=>val(b)-val(a)).slice(0,8);
  $('hmtop').innerHTML=top.length?top.map(r=>`<div class="toprow" data-id="${r.id}"><span><i style="background:${color(val(r)/hi)}"></i>${label(r.ty,r.zn,r.i)} · ${WN[r.zn].n}</span><b>${fmt(r)} ${UN()}</b></div>`).join(''):'–';
  audit();renderLog();if(!$('hmpop').hidden&&HM.sel)detail(HM.sel)}
@@ -1192,7 +1194,7 @@ function detail(id){HM.sel=id;const r=HM.res[id],ty=id[0],a=id[1],i=+id.slice(2)
  const rows=pipes.map(c=>{const e=PCM[c],lb=e[1],l=lb?lb.split(' ')[0]:null,im=l&&LT[l]?IM[LT[l].i]:null,A=c.slice(-1)=='A',v=HM.vals[c],x=v?pick(v):null;
   return `<tr class="${x!=null?'hv':''}"><td><b>${c}</b></td><td class="${A?'pin':'pout'}">${A?'INLET':'OUTLET'}</td><td>${lb?lb+(e[2]?' <span class="mu">(diperkirakan)</span>':'')+(im?`<br><span class="mu">Lantai ${im.t} (${im.l}) · ${im.s}</span>`:''):'–'}</td><td>${x!=null?x.toFixed(2)+' °C':'–'}${HM.an.pipes.has(c)?` <span class="w" title="${HM.an.pipes.get(c)}">⚠</span>`:''}</td></tr>`}).join('');
  const anl=(HM.an.cool.get(id)||[]).concat(HM.an.swaps.filter(x=>pipes.includes(x.a)||pipes.includes(x.b)).map(x=>`${x.a} ↔ ${x.b}: kemungkinan nomor tertukar`));
- const calc=r?`<h4 style="margin-top:12px">Perhitungan</h4><table><tr><td>ΔT dipakai (${HM.metric=='last'?'terakhir':HM.metric=='mean'?'rata-rata':'maks'}, ${r.tags.length} tag)</td><td>${r.dT.toFixed(2)} °C</td></tr><tr><td>Debit (${nC()[ty]} sirkuit × ${FQ()} m³/h)</td><td>${r.V.toFixed(1)} m³/h</td></tr><tr><td>Beban panas Q</td><td>${r.Q.toFixed(1)} kW</td></tr><tr><td>Luas kontak</td><td>${r.A.toFixed(3)} m²</td></tr><tr><td><b>Heat flux</b></td><td><b>${r.q.toFixed(1)} kW/m²</b></td></tr></table><button class="go3" type="button" id="hmopen">Buka di simulasi 3D →</button>`:`<div class="mu" style="margin-top:10px">Belum ada data ΔT untuk cooler ini.</div>`;
+ const calc=r?`<h4 style="margin-top:12px">Perhitungan</h4><table><tr><td>ΔT dipakai (${metName(HM.metric)}, ${r.tags.length} tag)</td><td>${r.dT.toFixed(2)} °C</td></tr><tr><td>Debit (${nC()[ty]} sirkuit × ${FQ()} m³/h)</td><td>${r.V.toFixed(1)} m³/h</td></tr><tr><td>Beban panas Q</td><td>${r.Q.toFixed(1)} kW</td></tr><tr><td>Luas kontak</td><td>${r.A.toFixed(3)} m²</td></tr><tr><td><b>Heat flux</b></td><td><b>${r.q.toFixed(1)} kW/m²</b></td></tr></table><button class="go3" type="button" id="hmopen">Buka di simulasi 3D →</button>`:`<div class="mu" style="margin-top:10px">Belum ada data ΔT untuk cooler ini.</div>`;
  $('hmpb').innerHTML=`<button type="button" class="hmx" id="hmxx" aria-label="Tutup">✕</button><div style="font-size:19px;font-weight:800">${lab}</div><div class="mu">Dinding ${WN[a].n} · cooler ${RW[RK.indexOf(ty)]} no. ${i+1} dari ${WD[a][ty].length}</div>
  <div class="hmd-g"><div><h4>Lokasi untuk dicek di lapangan</h4>${loc.text}${loc.top}</div><div><h4>Pipe yang masuk cooler ini (${pipes.length})</h4><table class="pt"><tr><th>Pipe</th><th>Arah</th><th>Sink LT</th><th>ΔT</th></tr>${rows||'<tr><td colspan="4">Tidak ada pipe terpetakan.</td></tr>'}</table>${anl.length?`<div class="hm-note" style="margin:6px 0"><b>⚠ Catatan anomali</b><br>${anl.join('<br>')}</div>`:''}<div class="mu" style="font-size:12px;margin-top:4px">INLET (A) = air masuk cooler, OUTLET (B) = air keluar. Baris berlatar warna = pipe yang ada datanya.</div>${calc}</div></div>`;
  $('hmpop').hidden=false;$('hmxx').onclick=closePop;const b=$('hmopen');if(b)b.onclick=()=>{closePop();hfOpen(ty,a,i,r.dT,FQ())};
@@ -1201,7 +1203,7 @@ $('hmpop').addEventListener('click',e=>{if(e.target===$('hmpop'))closePop()});do
 /* ---------- ekspor ---------- */
 function exportSvg(withCharts){const W=1600,hi=HM.view=='pipe'?hiPipe():hiOf(),ym=ymaxOf(),th=THx;let y=80,body='';
  const put=(o,x,w,yy)=>{const h=w*o.H/o.W;body+=`<svg x="${x}" y="${yy}" width="${w}" height="${h}" viewBox="0 0 ${o.W} ${o.H}">${o.s}</svg>`;return h};
- const title=`FURNACE HEAT FLUX — ${HM.view=='pipe'?'ΔT air per pipa (°C)':HM.show=='q'?'Heat flux (kW/m²)':'ΔT air (°C)'} · nilai ${HM.metric=='last'?'terakhir':HM.metric=='mean'?'rata-rata':'maksimum'} · ${new Date().toLocaleString('id-ID')}`;
+ const title=`FURNACE HEAT FLUX — ${HM.view=='pipe'?'ΔT air per pipa (°C)':HM.show=='q'?'Heat flux (kW/m²)':'ΔT air (°C)'} · nilai ${metName(HM.metric)} · ${new Date().toLocaleString('id-ID')}`;
  body+=T(20,34,title,`font-size="22" font-weight="700" fill="${th.tx}"`)+`<defs><linearGradient id="lg"><stop offset="0" stop-color="hsl(130,75%,42%)"/><stop offset=".33" stop-color="hsl(65,80%,45%)"/><stop offset=".66" stop-color="hsl(30,85%,48%)"/><stop offset="1" stop-color="hsl(0,80%,45%)"/></linearGradient></defs>`+
   T(20,62,'0',`font-size="13" fill="${th.mu}"`)+`<rect x="40" y="50" width="420" height="12" rx="6" fill="url(#lg)"/>`+T(470,62,hi.toFixed(1)+' '+(HM.view=='pipe'?'°C':UN()),`font-size="13" fill="${th.mu}"`);
  const mw=HM.view=='pipe'?pipeWall:mapWall;y+=Math.max(put(mw('A',th,hi),10,780,y),put(mw('B',th,hi),810,780,y))+8;
@@ -1254,7 +1256,7 @@ function applySet(s){if(!s)return;if(+s.q>0)$('hmq').value=s.q;if(s.n){const a=s
  const sg=(id,key,v)=>{const b=document.querySelector(`#${id} button[data-${key}="${v}"]`);if(!b)return false;document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b));return true};
  if(s.m&&sg('hmm','m',s.m))HM.metric=s.m;if(s.s&&sg('hms','s',s.s))HM.show=s.s;if(s.c&&sg('hmc','c',s.c))HM.code=s.c}
 function compact(vals){const f=x=>x==null?'':(Math.round(x*1000)/1000).toString(),tags=Object.keys(vals).sort();
- return ['# Data delta T cooler — dibuat '+new Date().toLocaleString('id-ID')].concat(HM.period?['# PERIODE '+HM.period[0]+' s/d '+HM.period[1]]:[],[setLine(),'Name, Last, Mean, Min, Max']).concat(tags.map(t=>{const v=vals[t];return [t,f(v.last),f(v.mean),f(v.min),f(v.max)].join(', ')})).join('\n')}
+ return ['# Data delta T cooler — dibuat '+new Date().toLocaleString('id-ID')].concat(HM.period?['# PERIODE '+HM.period[0]+' s/d '+HM.period[1]]:[],[setLine(),'Name, Last, Mean, Min, Max'+(tags.some(t=>vals[t].minp!=null)?', Min above zero':'')]).concat(tags.map(t=>{const v=vals[t],x=[t,f(v.last),f(v.mean),f(v.min),f(v.max)];if(tags.some(q=>vals[q].minp!=null))x.push(f(v.minp));return x.join(', ')})).join('\n')}
 function setData(vals,exp){HM.vals=vals;HM.exp=exp;$('hmta').value=compact(vals);render()}
 const hhmm=()=>new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
 function logAdd(title,info,ragu){HM.log.push({t:hhmm(),title,info,ragu:ragu||[]});renderLog()}
@@ -1283,19 +1285,23 @@ function ocrRows(text,known){const ragu=[];let fixed=0;const pad=n=>String(n).pa
  text.split(/\r?\n/).forEach(l0=>{const ms=[...l0.matchAll(RE)];ms.forEach((m,k)=>{const end=k+1<ms.length?ms[k+1].index:l0.length,
    rest=l0.slice(m.index+m[0].length,end).replace(/°\s*[Cc]/g,' ').replace(/,/g,'.'),toks=rest.match(/\d+(?:\.\d+)?/g)||[],suf=m[3].slice(-1)==='8'?'B':m[3].slice(-1);
    if(m[3].slice(-1)==='8')fixed++;
-   const nums=toks.slice(0,4).map(t=>{if(t.includes('.'))return +t;if(t.length>=3){fixed++;return +t/100}if(t.length==2){fixed++;return +t/10}return +t});
+   const nums=toks.slice(0,5).map(t=>{if(t.includes('.'))return +t;if(t.length>=3){fixed++;return +t/100}if(t.length==2){fixed++;return +t/10}return +t});
    list.push({w:m[1],n:parseInt(m[2],10),suf,nums,txt:m[0].trim(),raw:nums.slice(),bad:null})})});
  // urutan kolom statistik tidak sama antar panel: pilih urutan yang paling konsisten
+ const SP4=[['mean','min','max','minp'],['min','max','mean','minp'],['mean','min','minp','max'],['min','minp','max','mean'],['mean','minp','min','max']];
  const SPECS=[['mean','min','max'],['min','max','mean'],['mean','max','min'],['min','mean','max'],['max','min','mean'],['max','mean','min']],e=.0001;
  const conv=(nums,spec)=>{const a={l:nums[0]};spec.forEach((s,i)=>a[s]=nums[i+1]);return a};
- const okA=a=>a.min<=a.l+e&&a.l<=a.max+e&&a.min<=a.mean+e&&a.mean<=a.max+e;
+ const okA=a=>a.min<=a.l+e&&a.l<=a.max+e&&a.min<=a.mean+e&&a.mean<=a.max+e&&(a.minp==null||(a.minp>=a.min-e&&a.minp<=a.max+e));
  const four=list.filter(r=>r.nums.length==4&&r.nums.every(x=>x>=0&&x<=12));
  let best=SPECS[0],bs=-1;SPECS.forEach(sp=>{const sc=four.filter(r=>okA(conv(r.nums,sp))).length;if(sc>bs){bs=sc;best=sp}});
  const ordered=[best,...SPECS.filter(s=>s!==best)];
+ const five=list.filter(r=>r.nums.length>=5&&r.nums.slice(0,5).every(x=>x>=0&&x<=12));let best5=SP4[0],b5=-1;SP4.forEach(sp=>{const sc=five.filter(r=>okA(conv(r.nums.slice(0,5),sp))).length;if(sc>b5){b5=sc;best5=sp}});const ord5=[best5,...SP4.filter(s=>s!==best5)];
+ const n5=list.filter(r=>r.nums.length>=5).length,n4=list.filter(r=>r.nums.length==4).length,use5=n5>=Math.max(2,0.7*(n5+n4));
  list.forEach(r=>{const x=r.nums;
   if(x.length<3){r.bad='angka kurang';return}
   if(x.some(v=>!(v>=0&&v<=12))){r.bad=x.join('/')+' tak wajar';return}
-  if(x.length==4){const sp=ordered.find(s=>okA(conv(x,s)));if(!sp){r.bad=x.join('/')+' tidak konsisten';return}const a=conv(x,sp);r.nums=[a.l,a.mean,a.min,a.max]}
+  if(use5&&x.length>=5){const sp=ord5.find(s=>okA(conv(x.slice(0,5),s)));if(sp){const a=conv(x.slice(0,5),sp);r.nums=[a.l,a.mean,a.min,a.max,a.minp];return}}
+  if(x.length>=4){const x4=x.slice(0,4),sp=ordered.find(s=>okA(conv(x4,s)));if(!sp){r.bad=x4.join('/')+' tidak konsisten';return}const a=conv(x4,sp);r.nums=[a.l,a.mean,a.min,a.max]}
   else{const lo=Math.min(x[1],x[2]),hi=Math.max(x[1],x[2]);if(!(lo<=x[0]+e&&x[0]<=hi+e)){r.bad=x.join('/')+' tidak konsisten';return}r.nums=[x[0],lo,hi]}
   if(r.n<1)r.bad='nomor tag tidak valid'});
  // tag ganda dengan isi berbeda = salah baca
@@ -1369,7 +1375,7 @@ const HH={snaps:[],cur:null,pinned:false,mode:'work',backup:null};
 const HT={q:'q',metric:'last',mode:'type',byWall:false,pick:new Set(),hide:new Set(),from:'',to:'',auto:true,useSet:true};
 const dayStr=t=>iso(t).slice(0,10),fmtD=(t,y)=>new Date(t).toLocaleDateString('id-ID',{day:'2-digit',month:'short',...(y?{year:'numeric'}:{})}),fmtDT=t=>new Date(t).toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const tsay=(t,ok)=>{const e=$('htst');e.innerHTML=t;e.style.color=ok===false?'#e67700':''};
-function calcRes(vals,metric,fq,n){const res={};for(const tag in vals){const c=cid(tag);if(!c)continue;const v=vals[tag];let x=v[metric];if(x==null)x=v.last!=null?v.last:v.mean;if(x==null||!isFinite(x))continue;
+function calcRes(vals,metric,fq,n){const res={};for(const tag in vals){const c=cid(tag);if(!c)continue;const v=vals[tag];let x=statOf(v,metric);if(x==null)x=v.last!=null?v.last:v.mean;if(x==null||!isFinite(x))continue;
   const id=c.ty+c.zn+nn(c.i),r=res[id]=res[id]||{id,ty:c.ty,zn:c.zn,i:c.i,tags:[]};r.tags.push([tag,x])}
  for(const id in res){const r=res[id];r.dT=r.tags.reduce((s,t)=>s+t[1],0)/r.tags.length;r.A=HF_AR[r.ty][r.zn][r.i];r.V=n[r.ty]*fq;r.Q=K*r.V*r.dT/1000;r.q=r.Q/r.A}return res}
 function calcSnap(s){let fq=FQ(),n=nC();if(HT.useSet&&s.set){if(+s.set.q>0)fq=+s.set.q;if(s.set.n){const a=s.set.n.split(',').map(Number);if(a.length==3&&a.every(x=>x>0))n={E:a[0],V:a[1],Y:a[2]}}}return calcRes(s.vals,HT.metric,fq,n)}
@@ -1443,10 +1449,10 @@ function quickPick(q){const ids=allIds();if(q==='none')HT.pick.clear();else if(q
  else if(q.length==1)ids.filter(i=>i[0]==q).forEach(i=>HT.pick.add(i));else ids.filter(i=>i[1]==q[1]).forEach(i=>HT.pick.add(i));HT.mode='pick';setSeg('htm','m','pick');buildPicker();renderTrend()}
 function setSeg(id,key,v){document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('on',b.dataset[key]===v))}
 function mergedText(list){const out=[`# GABUNGAN data delta T cooler — ${list.length} snapshot, ${dayStr(list[0].t)} s/d ${dayStr(list[list.length-1].t)} — dibuat ${new Date().toLocaleString('id-ID')}`];const f=x=>x==null?'':(Math.round(x*1000)/1000).toString();
- list.forEach(s=>{out.push('','## SNAPSHOT '+iso(s.t)+' sumber='+s.file.replace(/\s/g,'_'));if(s.period)out.push('# PERIODE '+s.period[0]+' s/d '+s.period[1]);const st=s.set&&Object.keys(s.set).length?s.set:{q:FQ(),n:nC().E+','+nC().V+','+nC().Y,m:HM.metric,s:HM.show,c:HM.code};out.push('# SET '+Object.keys(st).map(k=>k+'='+st[k]).join(' '),'Name, Last, Mean, Min, Max');
-  Object.keys(s.vals).sort().forEach(t=>{const v=s.vals[t];out.push([t,f(v.last),f(v.mean),f(v.min),f(v.max)].join(', '))})});return out.join('\n')}
+ list.forEach(s=>{out.push('','## SNAPSHOT '+iso(s.t)+' sumber='+s.file.replace(/\s/g,'_'));if(s.period)out.push('# PERIODE '+s.period[0]+' s/d '+s.period[1]);const st=s.set&&Object.keys(s.set).length?s.set:{q:FQ(),n:nC().E+','+nC().V+','+nC().Y,m:HM.metric,s:HM.show,c:HM.code};const hasP=Object.values(s.vals).some(v=>v.minp!=null);out.push('# SET '+Object.keys(st).map(k=>k+'='+st[k]).join(' '),'Name, Last, Mean, Min, Max'+(hasP?', Min above zero':''));
+  Object.keys(s.vals).sort().forEach(t=>{const v=s.vals[t],x=[t,f(v.last),f(v.mean),f(v.min),f(v.max)];if(hasP)x.push(f(v.minp));out.push(x.join(', '))})});return out.join('\n')}
 function csvOf(series,rs){const q=x=>'"'+String(x).replace(/"/g,'""')+'"',vis=series.filter(s=>!HT.hide.has(s.id)&&s.pts.some(Boolean));return [['Tanggal'].concat(vis.map(s=>s.label)).map(q).join(',')].concat(rs.map((sn,i)=>[iso(sn.t)].concat(vis.map(s=>s.pts[i]?s.pts[i].v.toFixed(3):'')).join(','))).join('\n')}
-function trendExport(){const {series,rs}=buildSeries(),W=1600,H=620,th=THx,lg=legendSvg(series,W,th),top=60,title=`${HT.q=='q'?'Heat flux (kW/m²)':'ΔT air (°C)'} per ${HT.mode=='type'?'tipe cooler':'cooler terpilih'} — ${HT.from} s/d ${HT.to} · nilai ${HT.metric=='last'?'terakhir':HT.metric=='mean'?'rata-rata':'maks'}`;
+function trendExport(){const {series,rs}=buildSeries(),W=1600,H=620,th=THx,lg=legendSvg(series,W,th),top=60,title=`${HT.q=='q'?'Heat flux (kW/m²)':'ΔT air (°C)'} per ${HT.mode=='type'?'tipe cooler':'cooler terpilih'} — ${HT.from} s/d ${HT.to} · nilai ${metName(HT.metric)}`;
  const TH=top+H+lg.h+16;return{svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${TH}" viewBox="0 0 ${W} ${TH}"><rect width="${W}" height="${TH}" fill="#fff"/>${T(20,34,title,`font-size="21" font-weight="700" fill="${th.tx}"`)}<svg x="0" y="${top}" width="${W}" height="${H}" viewBox="0 0 1000 ${H*1000/W}">${chartInner(th,series,rs,1000,H*1000/W,false)}</svg><g transform="translate(0,${top+H+4})">${lg.s}</g></svg>`,W,H:TH}}
 const tguard=async fn=>{if(!HH.snaps.length){tsay('Belum ada data riwayat.',false);return}try{await fn()}catch(e){tsay('Gagal: '+e.message,false)}};
 $('htfile').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)loadHistFiles(fs)};
