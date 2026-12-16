@@ -189,6 +189,16 @@ html[data-skin=putih]:not(#_){--bg:#ffffff;--card:#ffffff;--tx:#111111;--mu:#666
 .hm .htpk{cursor:pointer}.hm rect.htpk:hover{fill:color-mix(in srgb,var(--ac) 14%,transparent)}.hm circle.htpk:hover{r:5}
 .hm code{background:var(--bg);padding:0 4px;border-radius:4px;font-size:11.5px}
 .htrng{display:flex;gap:6px}.htrng input{width:auto!important}
+
+.hmtip{position:fixed;z-index:75;width:332px;max-width:calc(100vw - 16px);background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:12px;box-shadow:0 12px 34px rgba(0,0,0,.45);padding:10px 12px;font-size:12.5px;line-height:1.45}
+.hmtip[hidden]{display:none}
+.tph{font-size:13.5px}.tpv{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0}.tpv span{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:1px 8px}
+.tpa{background:color-mix(in srgb,#e03131 14%,var(--card));border:1px solid #e03131;border-radius:8px;padding:4px 8px;margin:4px 0;font-size:12px}
+.tpt{margin:8px 0 2px}.tpd{font-weight:700;margin:3px 0}.tpb{margin-top:6px;padding:3px 10px!important}
+.hm.drag::before,.hm.drag::after{content:"";position:fixed;inset:10px;border:3px dashed var(--ac);border-radius:18px;background:color-mix(in srgb,var(--bg) 70%,transparent);z-index:90;pointer-events:none}
+.hm.drag::after{content:"Lepas file CSV / TXT / Excel / gambar di sini";display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:var(--ac);background:none;border:0}
+#hmrest,#htrest{margin:6px 0 10px;border-color:#2f9e44;background:color-mix(in srgb,#2f9e44 14%,var(--card))}
+#hmrest .chip.btn,#htrest .chip.btn{margin:2px 0 2px 6px;padding:3px 10px}
 .tabs{flex-wrap:wrap}.tabs button{min-width:110px}
 </style></head><body>
 <header><h1>Peta Cooler Sidewall<small>Cari kode pipe, Tap/Skim hole, dan simulasi heat flux 3D</small></h1>
@@ -202,12 +212,13 @@ html[data-skin=putih]:not(#_){--bg:#ffffff;--card:#ffffff;--tx:#111111;--mu:#666
 </main>
 <div id="v3" hidden><div id="hfhost"></div></div>
 <div id="v4" hidden><div class="hm" id="hm">
+<div class="hm-note" id="hmrest" hidden></div>
 <div class="hm-h"><h2>Peta Heat Flux per Cooler</h2><p class="mu">Tempel data ΔT dari Grafana (kode tag seperti LC42B) → aplikasi menghitung heat flux tiap cooler, menggambarnya per dinding, dan membuat grafik.</p></div>
 <div class="hm-grid">
 <div class="card hm-in">
  <label class="hm-l">Data ΔT (°C) — satu tag per baris</label>
  <textarea id="hmta" spellcheck="false" placeholder="Contoh (Name, Last, Mean):&#10;LC42B, 2.80, 2.65&#10;LC43B, 3.10, 2.95&#10;LB1B, 0.60, 0.65&#10;&#10;Atau tempel langsung tabel legend Grafana:&#10;value LC42B  2.80  2.65  1.40  2.90&#10;&#10;Boleh diberi judul panel agar mapping dicek:&#10;# E COOLER (NORTH)"></textarea>
- <div class="hm-b"><label class="chip btn hm-file">📂 Muat CSV / Excel / TXT<input type="file" id="hmfile" accept=".csv,.txt,.xlsx,text/csv,text/plain" multiple hidden></label><label class="chip btn hm-file">🖼 Baca gambar (OCR)<input type="file" id="hmimgf" accept="image/*" multiple hidden></label><button type="button" class="chip btn" id="hmdemo">🎲 Isi contoh</button><button type="button" class="chip btn" id="hmtxt" title="Simpan data ΔT + pengaturan sebagai file TXT">⬇ Unduh TXT data ΔT</button><button type="button" class="chip btn" id="hmcpt">📋 Salin teks</button><button type="button" class="chip btn" id="hmclr">🗑 Hapus</button><label class="hm-ck"><input type="checkbox" id="hmadd"> tambahkan ke data yang ada</label></div>
+ <div class="hm-b"><label class="chip btn hm-file">📂 Muat CSV / Excel / TXT<input type="file" id="hmfile" accept=".csv,.txt,.xlsx,text/csv,text/plain" multiple hidden></label><label class="chip btn hm-file">🖼 Baca gambar (OCR)<input type="file" id="hmimgf" accept="image/*" multiple hidden></label><button type="button" class="chip btn" id="hmdemo">🎲 Isi contoh</button><button type="button" class="chip btn" id="hmtxt" title="Simpan data ΔT + pengaturan sebagai file TXT">⬇ Unduh TXT data ΔT</button><button type="button" class="chip btn" id="hmcpt">📋 Salin teks</button><button type="button" class="chip btn" id="hmclr">🗑 Hapus</button><label class="hm-ck"><input type="checkbox" id="hmadd"> tambahkan ke data yang ada</label><button type="button" class="chip btn" id="hmforget" title="Hapus salinan data yang disimpan otomatis di browser">💾 Hapus data tersimpan</button><span class="mu" id="hmsv" style="font-size:12px"></span></div>
  <div class="hm-s" id="hmst">Belum ada data. Tekan “Isi contoh” untuk melihat tampilannya.</div>
  <div class="hm-note" id="hmimg" hidden></div>
 </div>
@@ -228,12 +239,14 @@ html[data-skin=putih]:not(#_){--bg:#ffffff;--card:#ffffff;--tx:#111111;--mu:#666
 <div class="hmg" id="hmmap"></div>
 <details class="card hm-au" id="hmanomc" open style="margin-top:12px"><summary><b>Anomali pipa</b> <span class="mu" id="hmans"></span></summary><div id="hmanb"></div></details>
 <div class="card" style="margin-top:12px"><b>Paling panas</b> <span class="mu">— klik untuk melihat pipe dan lokasinya</span><div id="hmtop" class="mu">–</div></div>
+<div class="hmtip" id="hmtip" hidden></div>
 <div class="hmpop" id="hmpop" hidden><div class="hmpb" id="hmpb"></div></div>
 <h3 class="hm-h3">Grafik</h3>
 <div class="hmg" id="hmch"></div>
 <details class="card hm-au" id="hmau"><summary><b>Cek mapping pipe</b> <span class="mu" id="hmaus"></span></summary><div id="hmaub"></div></details>
 </div></div>
 <div id="v5" hidden><div class="hm" id="ht">
+<div class="hm-note" id="htrest" hidden></div>
 <div class="hm-h"><h2>Riwayat &amp; Tren Heat Flux / ΔT</h2><p class="mu">Muat beberapa file TXT harian (tanggal dibaca dari nama file) → grafik per tipe atau per cooler dalam rentang tanggal. Tanggal yang dipilih di sini juga menggerakkan <b>Peta Heat Flux</b>.</p></div>
 <div class="hm-grid">
 <div class="card">
@@ -241,7 +254,7 @@ html[data-skin=putih]:not(#_){--bg:#ffffff;--card:#ffffff;--tx:#111111;--mu:#666
  <div class="hm-b" style="margin-top:0"><label class="chip btn hm-file">📂 Muat TXT (boleh banyak file)<input type="file" id="htfile" accept=".txt,.csv,text/plain" multiple hidden></label><button type="button" class="chip btn" id="htmerge">⬇ Gabung jadi 1 TXT (rentang terpilih)</button><button type="button" class="chip btn" id="htclr">🗑 Kosongkan</button></div>
  <div class="hm-s" style="margin:6px 0">Format nama yang dikenali: <code>deltaT_20261213_0652.txt</code>, <code>deltaT_13_Des_2026.txt</code>, <code>deltaT_01-07_Des_2026.txt</code> (dipakai tanggal akhir), <code>2026-12-13</code>, <code>13-12-2026</code>. File gabungan membawa tanggalnya sendiri.</div>
  <div id="htl" class="htlist"></div>
- <div class="hm-s" id="htst"></div>
+ <div class="hm-s" id="htst"></div><div class="mu" id="htsv" style="font-size:12px"></div>
 </div>
 <div class="card hm-opt">
  <div class="hm-r"><span>2 · Rentang tanggal</span><span class="htrng"><input type="date" id="htfrom" class="htdt"><input type="date" id="hto" class="htdt"></span></div>
@@ -1034,7 +1047,7 @@ g$('tp').value='Y';g$('vw').value='w';mark();fillIds();totalFlow();prevUpdate();
 <script>
 (function(){
 const $=id=>document.getElementById(id),K=1000*4186/3600,FF="Arial,Helvetica,sans-serif";
-const HM={view:'cooler',an:{pipes:new Map(),swaps:[],coolers:new Set(),cool:new Map()},log:[],ocr:new Set(),vals:{},exp:{},metric:'last',show:'q',code:'I',res:{},sel:null,un:[],sq:[],fb:0};
+const HM={hourly:[],tipHourly:false,restorePending:false,stored:null,view:'cooler',an:{pipes:new Map(),swaps:[],coolers:new Set(),cool:new Map()},log:[],ocr:new Set(),vals:{},exp:{},metric:'last',show:'q',code:'I',res:{},sel:null,un:[],sq:[],fb:0};
 const WALLS=[['A','TAPPING SIDE','SOUTH','NORTH','Timur'],['B','SKIMMING SIDE','NORTH','SOUTH','Barat'],['C','NORTH SIDE','EAST','WEST','Utara'],['D','SOUTH SIDE','WEST','EAST','Selatan']];
 const SC={E:'#f08c00',V:'#1c7ed6',Y:'#2f9e44'};
 const THs={tx:'var(--tx)',mu:'var(--mu)',bd:'var(--bd)',ac:'var(--ac)',card:'var(--card)'},THx={tx:'#1c2530',mu:'#5f6b7a',bd:'#d5dbe3',ac:'#0a5fd0',card:'#ffffff'};
@@ -1048,12 +1061,15 @@ const label=(ty,a,i)=>(ty=='V'&&HM.code=='I'?'I':ty)+a+nn(i);
 const TAGG=/(?<![A-Za-z0-9])L[A-D]\d{1,3}[AB](?![A-Za-z0-9])/ig,TAG1=/(?<![A-Za-z0-9])L[A-D]\d{1,3}[AB](?![A-Za-z0-9])/i;
 function stats(a){a=a.filter(x=>isFinite(x));if(!a.length)return null;return{last:a[a.length-1],mean:a.reduce((s,x)=>s+x,0)/a.length,min:Math.min(...a),max:Math.max(...a),minp:(q=>q.length?Math.min(...q):null)(a.filter(x=>x>0))}}
 const num=s=>{const m=String(s).replace(',','.').match(/-?\d+(?:\.\d+)?/);return m?parseFloat(m[0]):null};
+const parseTime=s=>{s=String(s==null?'':s).trim();if(!s)return NaN;if(/^\d+(\.\d+)?$/.test(s)){const n=+s;if(n>30000&&n<80000){const ms=Math.round((n-25569)*864e5);return ms+new Date(ms).getTimezoneOffset()*6e4}return NaN}return new Date(s.replace(' ','T').replace(/\//g,'-')).getTime()};
 function parse(text){const out={},exp={},set={},lines=text.split(/\r?\n/);let period=null;
  const wi=lines.findIndex(l=>(l.match(TAGG)||[]).length>=3);
  if(wi>=0){const sp=l=>l.split(/\t|;|,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(s=>s.replace(/^"|"$/g,'').trim());
-  const hd=sp(lines[wi]),ti=hd.findIndex(h=>/^(time|waktu)$/i.test(h.trim())),cols=hd.map(h=>{if(/^\s*(id|time|waktu)\b/i.test(h))return '';const m=h.match(TAG1);return m?norm(m[0]):''}),arr=cols.map(()=>[]),tt=[];
-  for(let r=wi+1;r<lines.length;r++){if(!lines[r].trim())continue;const rw=sp(lines[r]);if(ti>=0&&rw[ti])tt.push(rw[ti]);rw.forEach((c,j)=>{if(cols[j]){const v=num(c);if(v!=null)arr[j].push(v)}})}
-  cols.forEach((t,j)=>{if(t){const s=stats(arr[j]);if(s)out[t]=s}});if(tt.length){const so=[...tt].sort();period=[so[0],so[so.length-1]]}return{vals:out,exp,set,period}}
+  const hd=sp(lines[wi]),ti=hd.findIndex(h=>/^(time|waktu)$/i.test(h.trim())),cols=hd.map(h=>{if(/^\s*(id|time|waktu)\b/i.test(h))return '';const m=h.match(TAG1);return m?norm(m[0]):''}),arr=cols.map(()=>[]),al=cols.map(()=>[]),tms=[],tt=[];
+  for(let r=wi+1;r<lines.length;r++){if(!lines[r].trim())continue;const rw=sp(lines[r]);if(ti>=0&&rw[ti])tt.push(rw[ti]);tms.push(ti>=0?parseTime(rw[ti]):NaN);cols.forEach((t,j)=>{if(!t)return;const v=num(rw[j]);if(v!=null)arr[j].push(v);al[j].push(v==null?null:v)})}
+  cols.forEach((t,j)=>{if(t){const s=stats(arr[j]);if(s)out[t]=s}});if(tt.length){const so=[...tt].sort();period=[so[0],so[so.length-1]]}
+  let series=null;if(ti>=0&&tms.length>=3&&tms.filter(x=>isFinite(x)).length>=.8*tms.length){const vv={};cols.forEach((t,j)=>{if(t&&arr[j].length)vv[t]=al[j].map(v=>v==null?null:Math.round(v*1000)/1000)});series={times:tms.map(x=>isFinite(x)?x:null),vals:vv}}
+  return{vals:out,exp,set,period,series}}
  let cols=null,cur=null;
  for(const ln of lines){if(!ln.trim())continue;
   const sm_=ln.match(/^\s*#\s*SET\b(.*)$/i);if(sm_){sm_[1].trim().split(/\s+/).forEach(kv=>{const q=kv.split('=');if(q[1]!=null)set[q[0].toLowerCase()]=q[1]});continue}
@@ -1092,7 +1108,7 @@ function mapWall(a,th,hi){const w=WALLS.find(x=>x[0]==a),wide=a=='C'||a=='D',W=w
  ['E','V','Y'].forEach((ty,ri)=>{const ar=WD[a][ty],L=sm(ar);let c0=0;ar.forEach((wd,k)=>{const x0=c0/L*W,cw=wd/L*W;c0+=wd;const id=ty+a+nn(k),rs=HM.res[id],y=top+ri*rh,tt=rs?'#fff':th.mu,st=rs?' stroke="rgba(0,0,0,.45)" stroke-width="2" paint-order="stroke"':'';
   const fo=rs&&rs.tags.some(t=>HM.ocr.has(t[0])),ba=HM.an.coolers.has(id);s+=`<g class="hmc ${rs?'':'no'} ${fo?'ocr':''} ${HM.sel==id?'sel':''}" data-id="${id}"><rect x="${x0}" y="${y}" width="${cw}" height="${rh}" fill="${rs?color(val(rs)/hi):th.bd}" stroke="${th.card}" stroke-width="1.5"/>`+
    T(x0+cw/2,y+16,label(ty,a,k),`text-anchor="middle" font-size="10.5" font-weight="600" fill="${tt}"${st}`)+T(x0+cw/2,y+34,rs?fmt(rs):'–',`text-anchor="middle" font-size="13" font-weight="800" fill="${tt}"${st}`)+(ba?T(x0+cw-8,y+12,'⚠',`text-anchor="middle" font-size="11" font-weight="800" fill="#ffe066" stroke="#7a1f1f" stroke-width="2" paint-order="stroke"`):'')+
-   `<title>${label(ty,a,k)}${rs?` · ΔT ${rs.dT.toFixed(2)} °C · ${rs.q.toFixed(1)} kW/m²${fo?' · dari OCR (belum diverifikasi)':''}`:' · belum ada data'}</title></g>`})});
+   `</g>`})});
  return{s,W,H,wide}}
 /* ---------- grafik ---------- */
 function nice(v){const p=Math.pow(10,Math.floor(Math.log10(v||1))),f=v/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p}
@@ -1149,7 +1165,7 @@ function pipeWall(a,th,hi){const w=WALLS.find(x=>x[0]==a),wide=a=='C'||a=='D',W=
   ar.forEach((wd,k)=>{const x0=c0/L*W,cw=wd/L*W;c0+=wd;const id=ty+a+nn(k),ps=(pc[id]||[]).filter(c=>c.slice(-1)=='B'),ph=(h-14)/Math.max(ps.length,1),fo=ps.some(c=>HM.ocr.has(c)),bad=HM.an.coolers.has(id);
    s+=`<g class="hmc ${fo?'ocr':''} ${HM.sel==id?'sel':''}" data-id="${id}"><rect x="${x0}" y="${y0}" width="${cw}" height="14" fill="${th.bd}" stroke="${th.card}" stroke-width="1.5"/>`+T(x0+cw/2,y0+11,label(ty,a,k)+(bad?' ⚠':''),`text-anchor="middle" font-size="9.5" font-weight="700" fill="${bad?'#e03131':th.mu}"`);
    ps.forEach((c,j)=>{const v=HM.vals[c],x=v?pickq(v):null,py=y0+14+j*ph,an=HM.an.pipes.get(c),sw=swp.has(c),num=c.slice(2),has=x!=null&&isFinite(x),txt=(cw>=75?x&&x.toFixed(2):has&&x.toFixed(1));
-    s+=`<rect x="${x0}" y="${py}" width="${cw}" height="${ph}" fill="${has?color(x/hi):th.bd}" stroke="${an||sw?(sw?'#be4bdb':'#ff1744'):th.card}" stroke-width="${an||sw?2.6:1}" ${sw?'stroke-dasharray="4 2"':''}><title>${c}${has?` · ΔT ${x.toFixed(2)} °C`:' · belum ada data'} · cooler ${label(ty,a,k)}${an?' · ⚠ '+an:''}${sw?' · kemungkinan tertukar dengan '+swapMate(c):''}</title></rect>`+
+    s+=`<rect data-tag="${c}" x="${x0}" y="${py}" width="${cw}" height="${ph}" fill="${has?color(x/hi):th.bd}" stroke="${an||sw?(sw?'#be4bdb':'#ff1744'):th.card}" stroke-width="${an||sw?2.6:1}" ${sw?'stroke-dasharray="4 2"':''}></rect>`+
      T(x0+cw/2,py+ph/2+4,`${num.replace(/^0+(?=\d)/,'')} ${has?txt:'–'}`,`text-anchor="middle" font-size="${cw<60?9.5:11}" font-weight="700" fill="${has?'#fff':th.mu}"${has?' stroke="rgba(0,0,0,.45)" stroke-width="2" paint-order="stroke"':''}`)});
    s+='</g>'});y0+=h});
  return{s,W,H,wide}}
@@ -1171,7 +1187,7 @@ function render(){compute();const pv=HM.view=='pipe';HM.an=findAnom();const hi=p
  $('hmst').innerHTML=nt?`<b>${nt}</b> tag terbaca · <b>${n}</b>/156 cooler terisi`+(HM.un.length?` · <span class="w">${HM.un.length} tag tidak dikenali</span>`:'')+(HM.sq.length?` · <span class="w">${HM.sq.length} tag di blok lubang (tidak dipetakan)</span>`:'')+(HM.mis.length?` · <span class="w">${HM.mis.length} tag tidak sesuai tipe panel</span>`:'')+(HM.fb?` · <span class="w">${HM.fb} tag tanpa nilai “${metName(HM.metric)}”, dipakai nilai terakhir</span>`:''):'Belum ada data. Tekan “Isi contoh” untuk melihat tampilannya.';
  const top=Object.values(HM.res).sort((a,b)=>val(b)-val(a)).slice(0,8);
  $('hmtop').innerHTML=top.length?top.map(r=>`<div class="toprow" data-id="${r.id}"><span><i style="background:${color(val(r)/hi)}"></i>${label(r.ty,r.zn,r.i)} · ${WN[r.zn].n}</span><b>${fmt(r)} ${UN()}</b></div>`).join(''):'–';
- audit();renderLog();if(!$('hmpop').hidden&&HM.sel)detail(HM.sel)}
+ audit();renderLog();if(!$('hmpop').hidden&&HM.sel)detail(HM.sel);saveSoon()}
 /* ---------- audit mapping ---------- */
 function diffOld(){const out=[];for(const c in PCM){const e=PCM[c];if(/^SB/.test(e[0]))continue;const o=oldCid(c),oi=o?o.ty+o.zn+nn(o.i):null;if(oi!==e[0])out.push([c,e[0],oi])}return out}
 function audit(){const n=nC(),li=a=>a.length?a.join(', '):'–';let h='';
@@ -1236,7 +1252,7 @@ $('hmcopy').onclick=()=>guard(async()=>{const c=await toCanvas(),b=await blobOf(
  try{await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);say('Gambar disalin ke clipboard (format PNG, tinggal Ctrl+V di Word/WhatsApp/PowerPoint).')}
  catch(e){save(b,stamp()+'.png');say('Browser tidak mengizinkan salin langsung, jadi gambar diunduh sebagai PNG. Pakai tombol JPG/PDF bila perlu.',false)}});
 /* ---------- kontrol ---------- */
-let tm=null;const load=()=>{const tx=$('hmta').value;if(hasSnapMarker(tx)){addSnaps(parseSnaps(tx,'tempel_'+stamp().replace('heatflux_','')+'.txt',Date.now()));HT.from=HT.to='';HH.pinned=false;rangeFix();selectDefault();renderTrend();$('hmta').value=HM.vals?compact(HM.vals):'';return}const r=parse(tx);applySet(r.set);HM.period=r.period;HM.vals=r.vals;HM.exp=r.exp;render()};
+let tm=null;const load=()=>{const tx=$('hmta').value;if(hasSnapMarker(tx)){addSnaps(parseSnaps(tx,'tempel_'+stamp().replace('heatflux_','')+'.txt',Date.now()));HT.from=HT.to='';HH.pinned=false;rangeFix();selectDefault();renderTrend();$('hmta').value=HM.vals?compact(HM.vals):'';return}const r=parse(tx);applySet(r.set);HM.period=r.period;HM.vals=r.vals;HM.exp=r.exp;if(r.series)HM.hourly=[{file:'tempel',times:r.series.times,vals:r.series.vals}];render()};
 $('hmta').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(load,250)});
 /* ---------- baca file: CSV / TXT / XLSX ---------- */
 async function unzipFile(buf,want){const u=new Uint8Array(buf),dv=new DataView(buf);let e=u.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('bukan file xlsx');
@@ -1267,13 +1283,14 @@ function renderLog(){const el=$('hmimg');if(!HM.log.length){el.hidden=true;el.in
   HM.log.map((e,i)=>{const p=pendingOf(e);return `<div class="lg"><b>${i+1}. ${e.t}</b> · ${e.title}<br>${e.info}${p.length?`<details${i==HM.log.length-1?' open':''}><summary class="w">${p.length} tag dari impor ini belum terisi</summary><div class="lst">${p.map(r=>`${norm(r.tag)} <span class="mu">(${r.why})</span>`).join(' · ')}</div></details>`:'<br><span class="ok">semua tag impor ini sudah terisi</span>'}</div>`}).reverse().join('')+
   `<div class="lg lg-t">${all.size?`<b>Total belum terisi dari semua impor: ${all.size} tag</b> — tidak digambar di peta; ketik manual atau muat dari CSV.<div class="lst">${[...all.keys()].join(', ')}</div><button type="button" class="chip btn" id="lgcp">Salin daftar tag kosong</button>`:'<b>Tidak ada tag yang tertinggal dari impor sebelumnya.</b>'}<div class="mu" style="margin-top:6px">Kotak berpinggir kuning putus-putus = angka hasil OCR (tebakan, bukan data pasti).</div></div>`;
  $('lgcl').onclick=()=>{HM.log=[];renderLog()};const cp=$('lgcp');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText([...all.keys()].join('\n'));say('Daftar tag kosong disalin.')}catch(e){say('Browser menolak salin otomatis.',false)}}}
-$('hmfile').onchange=async e=>{let fs=[...e.target.files];e.target.value='';if(!fs.length)return;
+async function loadDataFiles(fs){
  const gab=[];for(const f of fs){if(!/\.xlsx$/i.test(f.name)){const t=await f.text();if(hasSnapMarker(t))gab.push(f)}}
  if(gab.length){await loadHistFiles(gab);logAdd('📚 File gabungan',`${gab.map(f=>f.name).join(', ')} dimuat ke panel <b>Riwayat & Tren</b>. Peta menampilkan snapshot terakhir; pilih tanggal lain di panel itu atau lewat “Sumber data peta”.`,[]);fs=fs.filter(f=>!gab.includes(f));if(!fs.length)return}
  exitHist();const add=$('hmadd').checked||fs.length>1&&false;
- let vals=add?{...HM.vals}:{},exp=add?{...HM.exp}:{},ok=[],bad=[],pr=add?HM.period:null;
- for(const f of fs){try{const t=/\.xlsx$/i.test(f.name)?await xlsxText(f):await f.text(),r=parse(t),n=Object.keys(r.vals).length;if(!n){bad.push(f.name+' (tidak ada tag LA–LD)');continue}Object.assign(vals,r.vals);Object.assign(exp,r.exp);if(r.set&&Object.keys(r.set).length)applySet(r.set);if(r.period){const p0=add&&HM.period||pr;pr=p0?[r.period[0]<p0[0]?r.period[0]:p0[0],r.period[1]>p0[1]?r.period[1]:p0[1]]:r.period}ok.push(`${f.name}: ${n} tag`)}catch(err){bad.push(f.name+' ('+err.message+')')}}
- Object.keys(vals).forEach(t=>{if(!(t in HM.vals)||HM.vals[t]!==vals[t])HM.ocr.delete(t)});if(!add)HM.ocr=new Set();HM.period=pr;if(!add)HM.log=[];setData(vals,exp);logAdd(`📄 ${ok.length} file CSV/Excel/TXT`,`${ok.join(' · ')||'–'}${bad.length?`<br><span class="w">Tidak terbaca: ${bad.join('; ')}</span>`:''}`,[])};
+ let vals=add?{...HM.vals}:{},exp=add?{...HM.exp}:{},ok=[],bad=[],pr=add?HM.period:null,hr0=false;
+ for(const f of fs){try{const t=/\.xlsx$/i.test(f.name)?await xlsxText(f):await f.text(),r=parse(t),n=Object.keys(r.vals).length;if(!n){bad.push(f.name+' (tidak ada tag LA–LD)');continue}if(r.series){if(!hr0){HM.hourly=add?HM.hourly.slice():[];hr0=true}HM.hourly.push({file:f.name,times:r.series.times,vals:r.series.vals})}Object.assign(vals,r.vals);Object.assign(exp,r.exp);if(r.set&&Object.keys(r.set).length)applySet(r.set);if(r.period){const p0=add&&HM.period||pr;pr=p0?[r.period[0]<p0[0]?r.period[0]:p0[0],r.period[1]>p0[1]?r.period[1]:p0[1]]:r.period}ok.push(`${f.name}: ${n} tag`)}catch(err){bad.push(f.name+' ('+err.message+')')}}
+ if(!add&&!hr0)HM.hourly=[];Object.keys(vals).forEach(t=>{if(!(t in HM.vals)||HM.vals[t]!==vals[t])HM.ocr.delete(t)});if(!add)HM.ocr=new Set();HM.period=pr;if(!add)HM.log=[];setData(vals,exp);logAdd(`📄 ${ok.length} file CSV/Excel/TXT`,`${ok.join(' · ')||'–'}${bad.length?`<br><span class="w">Tidak terbaca: ${bad.join('; ')}</span>`:''}`,[])}
+$('hmfile').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)loadDataFiles(fs)};
 $('hmtxt').onclick=()=>{if(!Object.keys(HM.vals).length){say('Belum ada data.',false);return}save(new Blob([compact(HM.vals)],{type:'text/plain'}),'deltaT_'+stamp().replace('heatflux_','')+'.txt');say('TXT diunduh. Ganti nama file sesuai rentang tanggal (mis. deltaT_01-07_Des_2026.txt). Untuk melihat kondisi itu lagi: Muat TXT, atau tempel isinya ke kotak data.')};
 $('hmcpt').onclick=async()=>{if(!Object.keys(HM.vals).length){say('Belum ada data.',false);return}try{await navigator.clipboard.writeText(compact(HM.vals));say('Teks disalin. Tempel (Ctrl+V) ke Notepad/chat untuk disimpan.')}catch(e){$('hmta').select();say('Browser menolak salin otomatis; teks di kotak data sudah dipilih, tekan Ctrl+C.',false)}};
 /* ---------- OCR gambar (opsional, perlu internet saat pertama dipakai) ---------- */
@@ -1339,7 +1356,7 @@ async function ocrImages(files){if(busy)return;exitHist();files=files.filter(f=>
  catch(e){n.innerHTML='⚠ OCR gagal: '+e.message+'. Gunakan CSV/Excel dari Grafana (lebih akurat).'}
  busy=false}
 $('hmimgf').onchange=e=>{const fs=[...e.target.files];e.target.value='';ocrImages(fs)};
-$('hmclr').onclick=()=>{exitHist();HM.log=[];HM.ocr=new Set();$('hmta').value='';HM.vals={};HM.exp={};HM.sel=null;render();closePop()};
+$('hmclr').onclick=()=>{exitHist();HM.hourly=[];HM.log=[];HM.ocr=new Set();$('hmta').value='';HM.vals={};HM.exp={};HM.sel=null;render();closePop()};
 $('hmdemo').onclick=()=>{exitHist();let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,base={E:2.9,V:2.8,Y:1.4},hot=new Set(['VC07','VC08','EC10','YA04','VD12']),lines=['Name, Last, Mean'];
  for(const tag in PCM){if(tag.slice(-1)!='B')continue;const c=cid(tag);if(!c)continue;if(!c)continue;const id=c.ty+c.zn+nn(c.i);let m=base[c.ty]*(.75+rnd()*.7);if(hot.has(id))m*=1.6;const l=m*(.95+rnd()*.1);lines.push(`${tag}, ${l.toFixed(2)}, ${m.toFixed(2)}`)}
  $('hmta').value=lines.join('\n');load()};
@@ -1349,8 +1366,14 @@ seg('hmv','v',v=>HM.view=v);seg('hmm','m',v=>HM.metric=v);seg('hms','s',v=>HM.sh
 const clk=e=>{const g=e.target.closest('[data-id]');if(g)detail(g.dataset.id)};
 $('hmmap').addEventListener('click',clk);$('hmtop').addEventListener('click',clk);$('hmanb').addEventListener('click',clk);
 /* tempel / seret gambar -> OCR */
-const onImg=e=>{const d=e.clipboardData||e.dataTransfer,fs=d&&d.files?[...d.files].filter(f=>/^image\//.test(f.type)):[];if(fs.length){e.preventDefault();ocrImages(fs)}};
-$('hm').addEventListener('paste',onImg);$('hm').addEventListener('drop',onImg);$('hm').addEventListener('dragover',e=>e.preventDefault());
+const onImg=e=>{const d=e.clipboardData,fs=d&&d.files?[...d.files].filter(f=>/^image\//.test(f.type)):[];if(fs.length){e.preventDefault();ocrImages(fs)}};
+$('hm').addEventListener('paste',onImg);
+const visTab=()=>!$('v4').hidden?'v4':!$('v5').hidden?'v5':null,dragOff=()=>{$('hm').classList.remove('drag');$('ht').classList.remove('drag')};
+document.addEventListener('dragover',e=>{const t=visTab();if(!t||!e.dataTransfer||![...(e.dataTransfer.types||[])].includes('Files'))return;e.preventDefault();e.dataTransfer.dropEffect='copy';(t=='v4'?$('hm'):$('ht')).classList.add('drag')},true);
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)dragOff()},true);
+document.addEventListener('drop',e=>{const t=visTab();if(!t||!e.dataTransfer||!e.dataTransfer.files.length)return;e.preventDefault();e.stopPropagation();dragOff();
+ const fs=[...e.dataTransfer.files],img=fs.filter(f=>/^image\//.test(f.type)),rest=fs.filter(f=>!/^image\//.test(f.type));
+ if(t=='v4'){if(rest.length)loadDataFiles(rest);if(img.length)ocrImages(img)}else{if(rest.length)loadHistFiles(rest);else tsay('Di panel ini muat file TXT/CSV riwayat (gambar dibaca di tab Peta Heat Flux).',false)}},true);
 /* ===== riwayat: tanggal dari nama file, gabungan snapshot ===== */
 const MON={jan:1,feb:2,mar:3,apr:4,mei:5,may:5,jun:6,jul:7,agu:8,agt:8,aug:8,sep:9,okt:10,oct:10,nov:11,des:12,dec:12};
 const MONR='jan|feb|mar|apr|mei|may|jun|jul|agu|agt|aug|sep|okt|oct|nov|des|dec';
@@ -1378,7 +1401,7 @@ const tsay=(t,ok)=>{const e=$('htst');e.innerHTML=t;e.style.color=ok===false?'#e
 function calcRes(vals,metric,fq,n){const res={};for(const tag in vals){const c=cid(tag);if(!c)continue;const v=vals[tag];let x=statOf(v,metric);if(x==null)x=v.last!=null?v.last:v.mean;if(x==null||!isFinite(x))continue;
   const id=c.ty+c.zn+nn(c.i),r=res[id]=res[id]||{id,ty:c.ty,zn:c.zn,i:c.i,tags:[]};r.tags.push([tag,x])}
  for(const id in res){const r=res[id];r.dT=r.tags.reduce((s,t)=>s+t[1],0)/r.tags.length;r.A=HF_AR[r.ty][r.zn][r.i];r.V=n[r.ty]*fq;r.Q=K*r.V*r.dT/1000;r.q=r.Q/r.A}return res}
-function calcSnap(s){let fq=FQ(),n=nC();if(HT.useSet&&s.set){if(+s.set.q>0)fq=+s.set.q;if(s.set.n){const a=s.set.n.split(',').map(Number);if(a.length==3&&a.every(x=>x>0))n={E:a[0],V:a[1],Y:a[2]}}}return calcRes(s.vals,HT.metric,fq,n)}
+function calcSnap(s,metric){let fq=FQ(),n=nC();if(HT.useSet&&s.set){if(+s.set.q>0)fq=+s.set.q;if(s.set.n){const a=s.set.n.split(',').map(Number);if(a.length==3&&a.every(x=>x>0))n={E:a[0],V:a[1],Y:a[2]}}}return calcRes(s.vals,metric||HT.metric,fq,n)}
 /* ---------- baca file ---------- */
 function parseSnaps(text,name,mtime){const parts=text.split(/^##\s*SNAPSHOT\b/mi);
  if(parts.length>1)return parts.slice(1).map(p=>{const nl=p.indexOf('\n'),head=p.slice(0,nl),body=p.slice(nl+1),tm=head.match(/(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}))?/),fm=head.match(/sumber=(\S+)/),r=parse(body);
@@ -1440,7 +1463,7 @@ function renderTrend(){const has=HH.snaps.length>0;rangeFix();
  const vis=series.filter(q=>!HT.hide.has(q.id)&&q.pts.some(Boolean)),u=HT.q=='q'?'kW/m²':'°C',f=v=>v.toFixed(HT.q=='q'?1:2);
  $('htsum').innerHTML=vis.length?`<table><tr><th>Seri</th><th>Titik</th><th>Awal</th><th>Akhir</th><th>Rata-rata</th><th>Maks</th><th>Perubahan</th></tr>${vis.map(q=>{const p=q.pts.filter(Boolean),a=p[0].v,z=p[p.length-1].v,av=p.reduce((x,y)=>x+y.v,0)/p.length,mx=Math.max(...p.map(y=>y.v)),d=z-a;return`<tr><td><i class="dt" style="background:${q.color}"></i>${q.label}</td><td>${p.length}</td><td>${f(a)}</td><td>${f(z)}</td><td>${f(av)}</td><td>${f(mx)}</td><td style="color:${d>0.0001?'#e03131':d<-0.0001?'#2f9e44':'inherit'}">${d>=0?'+':''}${f(d)} ${u}${a?` (${d>=0?'+':''}${(d/a*100).toFixed(0)}%)`:''}</td></tr>`}).join('')}</table>`:'';
  $('htinfo').textContent=has?`${rs.length} snapshot dalam rentang ${HT.from} s/d ${HT.to}. Klik titik atau area grafik untuk menampilkan tanggal itu di Peta Heat Flux${HH.cur?` — dipilih: ${fmtDT(HH.cur.t)}`:''}.`:'';
- syncSrc();bannerUpdate()}
+ syncSrc();bannerUpdate();saveSoon()}
 function buildPicker(){const w=$('htpickw');let h=`<div class="hm-b" style="margin:0 0 6px"><button type="button" class="chip btn" data-q="E">Semua E</button><button type="button" class="chip btn" data-q="V">Semua ${HM.code=='I'?'I':'V'}</button><button type="button" class="chip btn" data-q="Y">Semua Y</button>${WALLS.map(x=>`<button type="button" class="chip btn" data-q="w${x[0]}">Dinding ${x[4]}</button>`).join('')}<button type="button" class="chip btn" data-q="top">10 terpanas (tanggal terpilih)</button><button type="button" class="chip btn" data-q="none">Kosongkan</button></div><input type="text" id="htin" class="htin" placeholder="Ketik kode cooler lalu Enter, mis. EC10, IC07 YA03"><div class="htg">`;
  ['E','V','Y'].forEach(ty=>WALLS.forEach(wl=>{h+=`<div class="htgr"><b>${(ty=='V'&&HM.code=='I'?'I':ty)} · ${wl[4]}</b>`+WD[wl[0]][ty].map((_,i)=>{const id=ty+wl[0]+nn(i);return `<label class="hck"><input type="checkbox" data-id="${id}" ${HT.pick.has(id)?'checked':''}>${nn(i)}</label>`}).join('')+'</div>'}));
  w.querySelector('.htpb').innerHTML=h+'</div>'}
@@ -1476,6 +1499,79 @@ $('htjpg').onclick=()=>tguard(async()=>{const c=await toCanvas(trendExport);save
 $('htpdf').onclick=()=>tguard(async()=>{const c=await toCanvas(trendExport),b=await pdfOf(await blobOf(c,'image/jpeg',.93),c.width,c.height);save(b,'tren_'+stamp().replace('heatflux_','')+'.pdf');tsay('PDF diunduh.')});
 $('hmsrc').onchange=e=>{if(e.target.value==='work')exitHist();else pickSnap(HH.snaps[+e.target.value],true)};
 window.htShow=()=>{buildPicker();renderTrend()};
+
+/* ===== jendela mengambang saat kursor di cooler / pipa ===== */
+const dayK=t=>{const d=new Date(t);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()},dayStart=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()};
+function refTime(){if(HH.mode==='hist'&&HH.cur)return HH.cur.t;if(HM.period&&HM.period[1]){const d=dateFromText('',HM.period);if(d)return d.t}return Date.now()}
+function dailySeries(kind,key){const out=[],q=kind==='cooler'&&HM.show=='q';
+ HH.snaps.forEach(sn=>{let v=null;if(kind==='pipe'){const st=sn.vals[key];if(st){const x=statOf(st,HM.metric);v=x!=null?x:(st.last!=null?st.last:st.mean)}}else{const r=calcSnap(sn,HM.metric)[key];if(r)v=q?r.q:r.dT}if(v!=null&&isFinite(v))out.push({t:sn.t,v,snap:sn})});
+ if(HH.mode!=='hist'){let v=null;if(kind==='pipe'){const st=HM.vals[key];if(st)v=pickq(st)}else{const r=HM.res[key];if(r)v=q?r.q:r.dT}const t=refTime();if(v!=null&&isFinite(v)&&!out.some(p=>dayK(p.t)===dayK(t)))out.push({t,v,now:true})}
+ return out.sort((a,b)=>a.t-b.t)}
+function hourlySeries(kind,key){const B=HM.hourly;if(!B.length)return[];
+ const pts=(times,arr)=>{const o=[];for(let i=0;i<times.length;i++)if(times[i]!=null&&arr[i]!=null)o.push({t:times[i],v:arr[i]});return o};
+ if(kind==='pipe'){for(let b=B.length-1;b>=0;b--){const a=B[b].vals[key];if(a)return pts(B[b].times,a)}return[]}
+ const tags=(pipesOf()[key]||[]).filter(c=>c.slice(-1)=='B');let best=null,bn=0;B.forEach(b=>{const n=tags.filter(c=>b.vals[c]).length;if(n>bn){bn=n;best=b}});if(!best)return[];
+ const ts=tags.filter(c=>best.vals[c]),ty=key[0],zn=key[1],i=+key.slice(2)-1,A=HF_AR[ty][zn][i],Vf=nC()[ty]*FQ(),q=HM.show=='q',o=[];
+ for(let k=0;k<best.times.length;k++){if(best.times[k]==null)continue;const xs=ts.map(c=>best.vals[c][k]).filter(x=>x!=null);if(!xs.length)continue;const m=xs.reduce((a,b)=>a+b,0)/xs.length;o.push({t:best.times[k],v:q?K*Vf*m/1000/A:m})}return o}
+function miniChart(pts,unit,hourly,dec){const W=306,H=120,l=36,r=8,t=8,b=22;if(pts.length<2)return'<div class="mu">Data kurang untuk grafik.</div>';
+ let P=pts;if(P.length>520){const st=Math.ceil(P.length/520);P=P.filter((_,i)=>i%st==0||i==P.length-1)}
+ const t0=P[0].t,t1=P[P.length-1].t,vs=P.map(p=>p.v),mn=Math.min(...vs),mx=Math.max(...vs),pad=(mx-mn)*.12||.5,lo=Math.max(0,mn-pad),hi=mx+pad,X=tt=>l+(W-l-r)*(tt-t0)/((t1-t0)||1),Y=v=>H-b-(H-t-b)*(v-lo)/((hi-lo)||1),f=v=>v.toFixed(dec);
+ let d='';P.forEach((p,i)=>d+=(i?'L':'M')+X(p.t).toFixed(1)+' '+Y(p.v).toFixed(1));
+ const fmt=hourly?(tt=>new Date(tt).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})):(tt=>fmtD(tt));
+ const dots=P.length<=40?P.map((p,i)=>`<circle cx="${X(p.t).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${p.now||i==P.length-1?4:2.6}" fill="${p.now?'#f59f00':'var(--ac)'}"><title>${fmt(p.t)}: ${f(p.v)} ${unit}</title></circle>`).join(''):`<circle cx="${X(t1).toFixed(1)}" cy="${Y(P[P.length-1].v).toFixed(1)}" r="3.5" fill="var(--ac)"/>`;
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-width:${W}px"><line x1="${l}" x2="${W-r}" y1="${Y(hi)}" y2="${Y(hi)}" stroke="var(--bd)"/><line x1="${l}" x2="${W-r}" y1="${Y(lo)}" y2="${Y(lo)}" stroke="var(--bd)"/>`+
+  `<text x="${l-4}" y="${Y(hi)+4}" text-anchor="end" font-size="10" fill="var(--mu)">${f(hi)}</text><text x="${l-4}" y="${Y(lo)+4}" text-anchor="end" font-size="10" fill="var(--mu)">${f(lo)}</text>`+
+  `<path d="${d}L${X(t1)} ${H-b}L${X(t0)} ${H-b}Z" fill="color-mix(in srgb,var(--ac) 14%,transparent)"/><path d="${d}" fill="none" stroke="var(--ac)" stroke-width="1.8" stroke-linejoin="round"/>${dots}`+
+  `<text x="${l}" y="${H-6}" font-size="10" fill="var(--mu)">${fmt(t0)}</text><text x="${W-r}" y="${H-6}" text-anchor="end" font-size="10" fill="var(--mu)">${fmt(t1)}</text></svg>`}
+let tipT=null,hideT=null,tipKey='',tipCtx=null;
+function tipHtml(g,rect){const id=g.dataset.id,tag=rect?rect.dataset.tag:null,kind=tag?'pipe':'cooler',key=tag||id,ty=id[0],a=id[1],i=+id.slice(2)-1,ar=WD[a][ty],L=sm(ar),m=cm(ar,i)+ar[i]/2,r=HM.res[id],lab=label(ty,a,i);
+ const unit=kind==='pipe'?'°C':(HM.show=='q'?'kW/m²':'°C'),dec=unit=='kW/m²'?1:2;
+ let h=`<div class="tph"><b>${tag?tag+' · ':''}${lab}</b><span class="mu"> dinding ${WN[a].n} · cooler ${RW[RK.indexOf(ty)]} no. ${i+1}/${ar.length}</span></div><div class="mu">${dist(a,{m,L})}</div>`;
+ if(tag){const v=HM.vals[tag],x=v?pickq(v):null;h+=`<div class="tpv"><span>Pipa <b>${x!=null?x.toFixed(2)+' °C':'belum ada data'}</b></span>${r?`<span>Cooler: ΔT ${r.dT.toFixed(2)} °C · ${r.q.toFixed(1)} kW/m²</span>`:''}</div>`}
+ else h+=r?`<div class="tpv"><span>ΔT <b>${r.dT.toFixed(2)} °C</b></span><span>Heat flux <b>${r.q.toFixed(1)} kW/m²</b></span></div>`:'<div class="mu">Belum ada data ΔT.</div>';
+ const an=tag?[HM.an.pipes.get(tag)&&('⚠ '+HM.an.pipes.get(tag)),swapMate(tag)&&('🔀 kemungkinan tertukar dengan '+swapMate(tag))].filter(Boolean):(HM.an.cool.get(id)||[]).map(x=>'⚠ '+x);
+ if(an.length)h+=`<div class="tpa">${an.join('<br>')}</div>`;
+ const pts=dailySeries(kind,key),days=new Set(pts.map(p=>dayK(p.t))),hrs=hourlySeries(kind,key),hasH=hrs.length>1;
+ if(HM.tipHourly&&hasH){const vs=hrs.map(p=>p.v),avg=vs.reduce((x,y)=>x+y,0)/vs.length;
+  h+=`<div class="tpt"><b>Tren per jam</b> <span class="mu">(${hrs.length} titik dari CSV)</span></div>${miniChart(hrs,unit,true,dec)}<div class="mu">min ${Math.min(...vs).toFixed(dec)} · rata-rata ${avg.toFixed(dec)} · maks ${Math.max(...vs).toFixed(dec)} ${unit}</div><button type="button" class="chip btn tpb" data-act="day">📅 Tren harian</button>`}
+ else if(days.size>=2){let ci=pts.length-1;if(HH.mode==='hist')ci=pts.findIndex(p=>p.snap===HH.cur);if(ci<0)ci=pts.length-1;const cur=pts[ci];let prev=null;for(let j=ci-1;j>=0;j--)if(dayK(pts[j].t)<dayK(cur.t)){prev=pts[j];break}
+  h+=`<div class="tpt"><b>Tren harian</b> <span class="mu">(${pts.length} hari)</span></div>${miniChart(pts,unit,false,dec)}`;
+  if(prev){const dv=cur.v-prev.v,pc=prev.v?dv/prev.v*100:0,gap=Math.round((dayStart(cur.t)-dayStart(prev.t))/864e5);h+=`<div class="tpd" style="color:${dv>0.0001?'#e03131':dv<-0.0001?'#2f9e44':'inherit'}">${dv>=0?'▲ naik':'▼ turun'} ${Math.abs(dv).toFixed(dec)} ${unit} (${dv>=0?'+':''}${pc.toFixed(0)}%) dibanding ${gap==1?'kemarin':gap+' hari lalu'} (${fmtD(prev.t)})</div>`}
+  if(hasH)h+=`<button type="button" class="chip btn tpb" data-act="hour">⏱ Tampilkan tren per jam</button>`}
+ else{h+=`<div class="tpt mu">Belum ada riwayat lebih dari 1 hari${HH.snaps.length?'':' (muat file TXT harian di panel Riwayat & Tren)'}.</div>`;
+  if(hasH)h+=`<button type="button" class="chip btn tpb" data-act="hour">⏱ Tampilkan tren per jam (dari CSV)</button>`}
+ h+=`<div class="mu" style="font-size:11px;margin-top:4px">Klik kotak untuk detail lengkap & lokasi pipa.</div>`;return h}
+function placeTip(g,rect){const tip=$('hmtip'),el=rect||g,b=el.getBoundingClientRect(),w=tip.offsetWidth,hh=tip.offsetHeight;let top=b.bottom+8;if(top+hh>innerHeight-8)top=Math.max(8,b.top-hh-8);let left=b.left+b.width/2-w/2;left=Math.max(8,Math.min(innerWidth-w-8,left));tip.style.top=top+'px';tip.style.left=left+'px'}
+function showTip(g,rect){tipCtx={g,rect};const tip=$('hmtip');tip.innerHTML=tipHtml(g,rect);tip.hidden=false;placeTip(g,rect);tipKey=rect?rect.dataset.tag:g.dataset.id}
+function hideTip(){const t=$('hmtip');t.hidden=true;tipKey='';tipCtx=null}
+$('hmmap').addEventListener('mouseover',e=>{const g=e.target.closest('.hmc');if(!g)return;const rect=e.target.closest('rect[data-tag]'),key=rect?rect.dataset.tag:g.dataset.id;clearTimeout(hideT);if(key===tipKey&&!$('hmtip').hidden)return;clearTimeout(tipT);tipT=setTimeout(()=>showTip(g,rect),120)});
+$('hmmap').addEventListener('mouseout',e=>{if(e.relatedTarget&&$('hmtip').contains(e.relatedTarget))return;clearTimeout(tipT);hideT=setTimeout(hideTip,260)});
+$('hmtip').addEventListener('mouseenter',()=>clearTimeout(hideT));$('hmtip').addEventListener('mouseleave',()=>{hideT=setTimeout(hideTip,260)});
+$('hmtip').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||!tipCtx)return;HM.tipHourly=b.dataset.act==='hour';showTip(tipCtx.g,tipCtx.rect)});
+$('hmmap').addEventListener('click',hideTip);window.addEventListener('scroll',hideTip,true);
+/* ===== simpan di browser (IndexedDB) & tawaran pulihkan ===== */
+let _db=null;const idbOpen=()=>new Promise((res,rej)=>{try{const q=indexedDB.open('pcs-heatflux',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}}),dbp=()=>_db||(_db=idbOpen());
+const kvGet=async k=>{try{const db=await dbp();return await new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}catch(e){try{const x=localStorage.getItem('pcs-hf-'+k);return x?JSON.parse(x):undefined}catch(e2){return undefined}}};
+const kvSet=async(k,v)=>{try{const db=await dbp();await new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});return true}catch(e){try{localStorage.setItem('pcs-hf-'+k,JSON.stringify({...v,hourly:[]}));return true}catch(e2){return false}}};
+const kvDel=async k=>{try{const db=await dbp();await new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').delete(k);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}catch(e){}try{localStorage.removeItem('pcs-hf-'+k)}catch(e){}};
+const TAGLINE=/^L[A-D]\d{1,3}[AB]\b/m;
+function buildState(){const inH=HH.mode==='hist'&&HH.backup,wt=inH?HH.backup.text:$('hmta').value,hasW=TAGLINE.test(wt);if(!hasW&&!HH.snaps.length&&!HM.hourly.length)return null;
+ return{v:1,savedAt:Date.now(),work:{text:hasW?wt:'',ocr:[...(inH?HH.backup.ocr:HM.ocr)],view:HM.view},hist:HH.snaps.map(x=>({t:x.t,file:x.file,vals:x.vals,set:x.set,period:x.period,src:x.src})),hourly:HM.hourly,ht:{q:HT.q,metric:HT.metric,mode:HT.mode,byWall:HT.byWall,useSet:HT.useSet,pick:[...HT.pick]}}}
+let svT=null;const saveSoon=()=>{if(HM.restorePending)return;clearTimeout(svT);svT=setTimeout(async()=>{const st=buildState();if(!st)return;const ok=await kvSet('state',st);const m=ok?'💾 tersimpan otomatis di browser ini '+hhmm():'';['hmsv','htsv'].forEach(i=>{const e=$(i);if(e)e.textContent=m})},1800)};
+const hideRest=()=>{['hmrest','htrest'].forEach(i=>$(i).hidden=true)};
+function showRest(st){const nt=(st.work.text.match(/^L[A-D]\d{1,3}[AB]\b/gm)||[]).length,h=`💾 <b>Ada data tersimpan di browser ini</b> (disimpan ${fmtDT(st.savedAt)}): ${nt?nt+' tag data kerja':'tanpa data kerja'} · ${st.hist.length} snapshot riwayat · ${st.hourly.length} file CSV per jam. <button type="button" class="chip btn rs-yes">⟲ Pulihkan</button><button type="button" class="chip btn rs-no">Abaikan</button><button type="button" class="chip btn rs-del">🗑 Hapus data tersimpan</button>`;
+ ['hmrest','htrest'].forEach(i=>{const e=$(i);e.innerHTML=h;e.hidden=false})}
+function restoreState(st){HM.restorePending=false;hideRest();HH.snaps=(st.hist||[]).map(x=>({...x}));HH.snaps.sort((a,b)=>a.t-b.t);HM.hourly=st.hourly||[];
+ if(st.ht){HT.q=st.ht.q||'q';HT.metric=st.ht.metric||'last';HT.mode=st.ht.mode||'type';HT.byWall=!!st.ht.byWall;HT.useSet=st.ht.useSet!==false;HT.pick=new Set(st.ht.pick||[]);setSeg('htq','q',HT.q);setSeg('htv','v',HT.metric);setSeg('htm','m',HT.mode);$('htby').checked=HT.byWall;$('htset').checked=HT.useSet;if(HT.mode==='pick')buildPicker()}
+ HT.from=HT.to='';HH.pinned=false;HH.cur=null;rangeFix();
+ const wt=st.work&&st.work.text||'';
+ if(TAGLINE.test(wt)){if(st.work.view){HM.view=st.work.view;setSeg('hmv','v',HM.view)}$('hmta').value=wt;load();HM.ocr=new Set(st.work.ocr||[]);render();logAdd('💾 Dipulihkan dari browser',`${(wt.match(/^L[A-D]\d{1,3}[AB]\b/gm)||[]).length} tag data kerja, ${HH.snaps.length} snapshot riwayat, ${HM.hourly.length} file per jam.`,[])}
+ else if(HH.snaps.length)selectDefault();
+ renderTrend();render();tsay(`Data dipulihkan: ${HH.snaps.length} snapshot riwayat, ${HM.hourly.length} file CSV per jam.`)}
+document.addEventListener('click',async e=>{const y=e.target.closest('.rs-yes'),n=e.target.closest('.rs-no'),d=e.target.closest('.rs-del');if(!(y||n||d))return;
+ if(y&&HM.stored)restoreState(HM.stored);else if(n){HM.restorePending=false;hideRest()}else if(d){await kvDel('state');HM.stored=null;HM.restorePending=false;hideRest()}});
+$('hmforget').onclick=async()=>{await kvDel('state');['hmsv','htsv'].forEach(i=>{const x=$(i);if(x)x.textContent='data tersimpan dihapus'});}
+(async()=>{const st=await kvGet('state');if(st&&st.v===1&&st.work){HM.stored=st;HM.restorePending=true;showRest(st)}})();
 
 window.__hmExp=()=>exportSvg($('hmgr').checked).svg;window.hmShow=()=>render();
 render();
